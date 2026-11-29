@@ -1,1280 +1,2074 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Northeast Career Info - Educational Portal</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#22c55e',
-                            600: '#16a34a',
-                            700: '#15803d',
-                            900: '#14532d',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- FontAwesome & Lucide Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <style>
-        .glassmorphism {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(10px);
-        }
-        .dark .glassmorphism {
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(10px);
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.05);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.5);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(107, 114, 128, 0.8);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPortal — Student & Admin Learning Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #4f46e5;
+      color: #ffffff;
+    }
+    .fade-in {
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col font-sans">
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Header Navigation -->
-    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-800/90 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3">
-                <div class="bg-gradient-to-tr from-brand-600 to-emerald-400 p-2.5 rounded-xl text-white shadow-md shadow-brand-500/20">
-                    <i class="fa-solid fa-graduation-cap text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="font-bold text-lg leading-tight tracking-tight text-slate-900 dark:text-white">Northeast Career Info</h1>
-                    <p class="text-xs text-brand-600 dark:text-brand-400 font-medium">Educational Resources & Live Tests</p>
-                </div>
-            </div>
-
-            <!-- Portal Navigation Tabs & Controls -->
-            <div class="flex items-center gap-2 sm:gap-4">
-                <!-- Navigation Tabs -->
-                <nav class="flex bg-slate-100 dark:bg-slate-700/50 p-1 rounded-xl">
-                    <button id="nav-student-btn" onclick="switchPortal('student')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400">
-                        <i class="fa-solid fa-user-graduate mr-1.5"></i>Student
-                    </button>
-                    <button id="nav-admin-btn" onclick="switchPortal('admin')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
-                        <i class="fa-solid fa-user-shield mr-1.5"></i>Admin
-                    </button>
-                </nav>
-
-                <!-- Audio Toggle Button -->
-                <button id="sound-btn" onclick="toggleAudio()" title="Toggle Sound FX" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
-                    <i id="sound-icon" class="fa-solid fa-volume-high text-sm"></i>
-                </button>
-
-                <!-- Theme Toggle Button -->
-                <button id="theme-btn" onclick="toggleDarkMode()" title="Toggle Theme" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
-                    <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
-                </button>
-
-                <!-- Logout Button (Hidden by default) -->
-                <button id="admin-logout-btn" onclick="logoutAdmin()" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 transition border border-red-200 dark:border-red-800">
-                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Logout
-                </button>
-            </div>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
         </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-        <!-- ================= STUDENT PORTAL ================= -->
-        <div id="student-portal" class="space-y-6">
-            <!-- Hero Banner -->
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 text-white p-6 sm:p-8 shadow-xl">
-                <div class="relative z-10 max-w-2xl space-y-3">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30">
-                        <i class="fa-solid fa-sparkles text-xs"></i> Class 1 to 10 Portal (SEBA & NA)
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Access Question Papers & Live Competitive Quizzes</h2>
-                    <p class="text-slate-300 text-sm sm:text-base">Prepare effectively for school board exams with free PDF question downloads and timed live practice sessions.</p>
-                </div>
-                <i class="fa-solid fa-book-open text-9xl absolute -right-6 -bottom-8 opacity-10 text-white pointer-events-none"></i>
-            </div>
-
-            <!-- Filters Header & Search -->
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <!-- Search Input -->
-                    <div class="relative flex-1">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="student-search" oninput="renderStudentPortal()" placeholder="Search PDFs or Live Quizzes by title..." 
-                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
-                    </div>
-
-                    <!-- Sub-Category Filter Buttons (SEBA / NA) -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sub-Board:</span>
-                        <div class="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-xl text-xs font-medium">
-                            <button onclick="setSubCategoryFilter('ALL')" id="subcat-filter-ALL" class="px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 font-bold shadow-sm">All</button>
-                            <button onclick="setSubCategoryFilter('SEBA')" id="subcat-filter-SEBA" class="px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-slate-900">SEBA</button>
-                            <button onclick="setSubCategoryFilter('NA')" id="subcat-filter-NA" class="px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-slate-900">NA</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Class Categories Scrollable Bar (Class 1 to Class 10) -->
-                <div>
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 block">Select Class:</span>
-                    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none" id="class-category-chips">
-                        <!-- Class Chips populated by JS -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- Portal Sub-Tabs: PDFs vs Quizzes -->
-            <div class="flex border-b border-slate-200 dark:border-slate-700 gap-8 text-sm font-semibold">
-                <button id="tab-pdf-btn" onclick="switchStudentTab('pdfs')" class="py-3 border-b-2 border-brand-500 text-brand-600 dark:text-brand-400 flex items-center gap-2">
-                    <i class="fa-solid fa-file-pdf"></i> Question Papers & PDFs <span id="pdf-count-badge" class="bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300 text-xs px-2 py-0.5 rounded-full">0</span>
-                </button>
-                <button id="tab-quiz-btn" onclick="switchStudentTab('quizzes')" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-2">
-                    <i class="fa-solid fa-bolt"></i> Live Quizzes & Tests <span id="quiz-count-badge" class="bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 text-xs px-2 py-0.5 rounded-full">0</span>
-                </button>
-            </div>
-
-            <!-- PDF Material Section -->
-            <div id="section-pdfs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- PDF Items Populated Dynamically -->
-            </div>
-
-            <!-- Quiz List Section -->
-            <div id="section-quizzes" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Quiz Items Populated Dynamically -->
-            </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">EduPortal</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Quizzes, PYQs &amp; Q&amp;A Study Hub</p>
         </div>
+      </div>
 
-
-        <!-- ================= LIVE QUIZ ARENA (Full Screen Session) ================= -->
-        <div id="quiz-arena" class="hidden space-y-6">
-            <!-- Quiz Active Header -->
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <span id="arena-quiz-class" class="px-2.5 py-0.5 rounded text-xs font-bold bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300">Class --</span>
-                    <h2 id="arena-quiz-title" class="text-xl font-bold text-slate-900 dark:text-white mt-1">Quiz Title</h2>
-                </div>
-
-                <div class="flex items-center gap-4 bg-slate-50 dark:bg-slate-700/50 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-600">
-                    <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-semibold text-sm">
-                        <i class="fa-regular fa-clock text-brand-500"></i>
-                        <span>Time Left:</span>
-                        <span id="quiz-timer" class="font-mono text-lg font-bold text-amber-600 dark:text-amber-400">10:00</span>
-                    </div>
-                    <button onclick="exitQuizSession()" class="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 font-semibold underline">
-                        Exit Quiz
-                    </button>
-                </div>
-            </div>
-
-            <!-- Progress Bar -->
-            <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                <div id="quiz-progress" class="bg-brand-500 h-full w-0 transition-all duration-300"></div>
-            </div>
-
-            <!-- Question Card Area -->
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 space-y-6">
-                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-4">
-                    <span id="question-indicator" class="text-sm font-semibold text-slate-500">Question 1 of 5</span>
-                    <button id="bookmark-btn" onclick="toggleBookmarkCurrentQuestion()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
-                        <i class="fa-regular fa-bookmark mr-1.5"></i>Flag Question
-                    </button>
-                </div>
-
-                <h3 id="question-text" class="text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                    Question text will appear here...
-                </h3>
-
-                <!-- Options List -->
-                <div id="options-container" class="space-y-3">
-                    <!-- Option items generated dynamically -->
-                </div>
-
-                <!-- Navigation Controls -->
-                <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700/60">
-                    <button id="prev-q-btn" onclick="navigateQuizQuestion(-1)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed">
-                        <i class="fa-solid fa-arrow-left mr-1.5"></i>Previous
-                    </button>
-                    <button id="next-q-btn" onclick="navigateQuizQuestion(1)" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-500/20">
-                        Next <i class="fa-solid fa-arrow-right ml-1.5"></i>
-                    </button>
-                    <button id="submit-quiz-btn" onclick="submitQuizAnswers()" class="hidden px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20">
-                        Submit Quiz <i class="fa-solid fa-check ml-1.5"></i>
-                    </button>
-                </div>
-            </div>
+      <!-- Role Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="tablist" aria-label="Panel Switcher">
+          <button id="btn-role-student" type="button"
+            class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Student Panel</span>
+          </button>
+          <button id="btn-role-admin" type="button"
+            class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Admin Panel</span>
+          </button>
         </div>
-
-
-        <!-- ================= QUIZ RESULT REPORT ================= -->
-        <div id="quiz-results" class="hidden space-y-6">
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700 text-center space-y-4">
-                <div class="w-20 h-20 bg-brand-100 dark:bg-brand-950/60 rounded-full flex items-center justify-center mx-auto text-brand-600 dark:text-brand-400 text-3xl shadow-inner">
-                    <i class="fa-solid fa-trophy"></i>
-                </div>
-                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Quiz Completed!</h2>
-                <p id="result-subtitle" class="text-slate-500 dark:text-slate-400 text-sm">Here is your performance overview</p>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto pt-4">
-                    <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl border border-slate-200 dark:border-slate-600">
-                        <span class="block text-xs font-semibold text-slate-500 uppercase">Score</span>
-                        <span id="res-score" class="text-2xl font-extrabold text-brand-600 dark:text-brand-400">0 / 0</span>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl border border-slate-200 dark:border-slate-600">
-                        <span class="block text-xs font-semibold text-slate-500 uppercase">Accuracy</span>
-                        <span id="res-accuracy" class="text-2xl font-extrabold text-slate-800 dark:text-white">0%</span>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl border border-slate-200 dark:border-slate-600">
-                        <span class="block text-xs font-semibold text-slate-500 uppercase">Correct</span>
-                        <span id="res-correct" class="text-2xl font-extrabold text-emerald-600">0</span>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl border border-slate-200 dark:border-slate-600">
-                        <span class="block text-xs font-semibold text-slate-500 uppercase">Incorrect</span>
-                        <span id="res-incorrect" class="text-2xl font-extrabold text-rose-600">0</span>
-                    </div>
-                </div>
-
-                <div class="pt-4 flex justify-center gap-4">
-                    <button onclick="backToStudentPortal()" class="px-5 py-2.5 rounded-xl font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 text-sm">
-                        Back to Student Dashboard
-                    </button>
-                    <button onclick="retakeCurrentQuiz()" class="px-5 py-2.5 rounded-xl font-semibold bg-brand-600 hover:bg-brand-700 text-white text-sm shadow-md">
-                        Retake Quiz <i class="fa-solid fa-rotate-right ml-1"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Detailed Answer Breakdown -->
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
-                <h3 class="font-bold text-slate-900 dark:text-white text-lg">Solutions & Explanations Key</h3>
-                <div id="solution-breakdown-container" class="space-y-4 divide-y divide-slate-100 dark:divide-slate-700">
-                    <!-- Detailed solutions rendered by JS -->
-                </div>
-            </div>
-        </div>
-
-
-        <!-- ================= ADMIN PORTAL ================= -->
-        <div id="admin-portal" class="hidden space-y-6">
-            <!-- Header Status -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
-                <div>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Authenticated Admin
-                    </span>
-                    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">Management Console</h2>
-                </div>
-                <!-- Admin Action Tabs -->
-                <div class="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-xl text-xs font-semibold">
-                    <button id="admin-tab-pdf-btn" onclick="switchAdminTab('pdf')" class="px-4 py-2 rounded-lg bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm">
-                        <i class="fa-solid fa-file-arrow-up mr-1.5"></i>Upload PDF Material
-                    </button>
-                    <button id="admin-tab-quiz-btn" onclick="switchAdminTab('quiz')" class="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900">
-                        <i class="fa-solid fa-square-plus mr-1.5"></i>Create Live Quiz
-             </button>
-                </div>
-            </div>
-
-            <!-- Form 1: Upload PDF Question Paper -->
-            <div id="admin-pdf-section" class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 space-y-6">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-3">Upload New Study Material / Question PDF</h3>
-
-                <form onsubmit="handlePdfUploadSubmit(event)" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Material Title *</label>
-                            <input type="text" id="pdf-title" required placeholder="e.g. Class 10 Mathematics Annual Exam 2025" 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Class Category *</label>
-                                <select id="pdf-class" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                    <option value="Class 1">Class 1</option>
-                                    <option value="Class 2">Class 2</option>
-                                    <option value="Class 3">Class 3</option>
-                                    <option value="Class 4">Class 4</option>
-                                    <option value="Class 5">Class 5</option>
-                                    <option value="Class 6">Class 6</option>
-                                    <option value="Class 7">Class 7</option>
-                                    <option value="Class 8">Class 8</option>
-                                    <option value="Class 9">Class 9</option>
-                                    <option value="Class 10" selected>Class 10</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Sub Category *</label>
-                                <select id="pdf-subcat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                    <option value="SEBA">SEBA</option>
-                                    <option value="NA">NA</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Subject Name *</label>
-                            <input type="text" id="pdf-subject" required placeholder="e.g. General Science / Social Studies" 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Select File (PDF) *</label>
-                            <input type="file" id="pdf-file-input" accept=".pdf" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 dark:file:bg-slate-700 dark:file:text-slate-200">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Document Description</label>
-                        <textarea id="pdf-desc" rows="2" placeholder="Brief summary of syllabus covered or instructions..." 
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
-                    </div>
-
-                    <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-brand-500/20 transition">
-                        <i class="fa-solid fa-cloud-arrow-up mr-2"></i>Publish PDF Document
-                    </button>
-                </form>
-            </div>
-
-            <!-- Form 2: Create Live Quiz Arena -->
-            <div id="admin-quiz-section" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 space-y-6">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-3">Create & Publish Live Quiz</h3>
-
-                <form onsubmit="handleQuizCreateSubmit(event)" class="space-y-6">
-                    <!-- Quiz Details -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Quiz Title *</label>
-                            <input type="text" id="builder-quiz-title" required placeholder="e.g. Class 9 General Science Mock Test 1" 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Time Limit (Minutes) *</label>
-                            <input type="number" id="builder-quiz-time" required min="1" max="180" value="10" 
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Class Category *</label>
-                            <select id="builder-quiz-class" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                <option value="Class 1">Class 1</option>
-                                <option value="Class 2">Class 2</option>
-                                <option value="Class 3">Class 3</option>
-                                <option value="Class 4">Class 4</option>
-                                <option value="Class 5">Class 5</option>
-                                <option value="Class 6">Class 6</option>
-                                <option value="Class 7">Class 7</option>
-                                <option value="Class 8">Class 8</option>
-                                <option value="Class 9">Class 9</option>
-                                <option value="Class 10" selected>Class 10</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Sub Category *</label>
-                            <select id="builder-quiz-subcat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                <option value="SEBA">SEBA</option>
-                                <option value="NA">NA</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Questions Builder Container -->
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-                            <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm">Quiz Questions</h4>
-                            <button type="button" onclick="addQuestionToBuilder()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
-                                <i class="fa-solid fa-plus mr-1"></i>Add Question
-                            </button>
-                        </div>
-
-                        <div id="quiz-builder-questions-list" class="space-y-6">
-                            <!-- Question Builder Cards rendered dynamically -->
-                        </div>
-                    </div>
-
-                    <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-brand-500/20 transition">
-                        <i class="fa-solid fa-rocket mr-2"></i>Publish Live Quiz Session
-                    </button>
-                </form>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 py-6 text-center text-xs text-slate-500">
-        <div class="max-w-7xl mx-auto px-4">
-            <p>&copy; 2026 Northeast Career Info. Empowering students across Class 1 to 10 (SEBA & NA).</p>
-        </div>
-    </footer>
-
-    <!-- ================= MODALS ================= -->
-
-    <!-- PDF Viewer Preview Modal -->
-    <div id="pdf-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
-            <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                <div>
-                    <h3 id="modal-pdf-title" class="font-bold text-slate-900 dark:text-white text-base">PDF Preview</h3>
-                    <p id="modal-pdf-meta" class="text-xs text-slate-500">Class 10 | SEBA</p>
-                </div>
-                <button onclick="closePdfModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            
-            <!-- Simulated Document Body -->
-            <div class="p-6 overflow-y-auto flex-1 bg-slate-100 dark:bg-slate-900/50 space-y-4 text-sm leading-relaxed" id="modal-pdf-content">
-                <!-- Preview text generated -->
-            </div>
-
-            <div class="p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 flex items-center justify-between">
-                <span class="text-xs text-slate-500">Official Downloadable Resource</span>
-                <button id="modal-download-btn" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-2">
-                    <i class="fa-solid fa-download"></i> Download PDF Document
-                </button>
-            </div>
-        </div>
+        <button id="btn-reset-demo" type="button" title="Reset sample data"
+          class="p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition border border-transparent hover:border-slate-200">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Admin Authentication Modal -->
-    <div id="admin-auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-5">
-            <div class="text-center space-y-2">
-                <div class="w-12 h-12 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto text-brand-600 dark:text-brand-400">
-                    <i class="fa-solid fa-lock text-xl"></i>
-                </div>
-                <h3 class="text-xl font-bold text-slate-900 dark:text-white">Admin Authentication</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Please enter administrator credentials to access management tools.</p>
-            </div>
-
-            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">User ID</label>
-                    <input type="text" id="admin-userid-input" required placeholder="Enter User ID" 
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Password</label>
-                    <input type="password" id="admin-password-input" required placeholder="••••••••" 
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                </div>
-
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="cancelAdminAuth()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200">
-                        Cancel
-                    </button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md">
-                        Authenticate <i class="fa-solid fa-arrow-right ml-1"></i>
-                    </button>
-                </div>
-            </form>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ==================== STUDENT PANEL ==================== -->
+    <section id="student-panel" class="space-y-6 fade-in">
+      <!-- Student Hero & Sub-Nav -->
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full mb-2">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Student Learning Space
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold">Explore Published Study Resources</h2>
+          <p class="text-indigo-100 text-sm mt-1">Practice interactive quizzes, review previous year papers, and download Q&amp;A PDFs.</p>
         </div>
+        <div class="flex flex-wrap gap-2">
+          <div class="bg-white/15 backdrop-blur rounded-xl px-3.5 py-2 text-center min-w-[84px]">
+            <div id="stat-student-quizzes" class="text-lg font-bold">0</div>
+            <div class="text-[11px] text-indigo-100">Quizzes</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-xl px-3.5 py-2 text-center min-w-[84px]">
+            <div id="stat-student-pyqs" class="text-lg font-bold">0</div>
+            <div class="text-[11px] text-indigo-100">PYQs</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-xl px-3.5 py-2 text-center min-w-[84px]">
+            <div id="stat-student-pdfs" class="text-lg font-bold">0</div>
+            <div class="text-[11px] text-indigo-100">Q&amp;A PDFs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Tabs & Filter Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-student-tab="quizzes" class="student-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>Quizzes</span>
+          </button>
+          <button type="button" data-student-tab="pyq" class="student-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i data-lucide="file-clock" class="w-4 h-4"></i>
+            <span>PYQ</span>
+          </button>
+          <button type="button" data-student-tab="qapdf" class="student-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Q&amp;A PDF</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="student-search" type="text" placeholder="Search title or topic..."
+              class="w-full sm:w-52 pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="student-category-filter" aria-label="Filter by category"
+            class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </select>
+        </div>
+      </div>
+
+      <!-- Student Tab Content -->
+      <div id="student-content" class="fade-in"></div>
+    </section>
+
+    <!-- ==================== ADMIN PANEL ==================== -->
+    <section id="admin-panel" class="hidden space-y-6 fade-in">
+      <!-- Admin Login View -->
+      <div id="admin-login-view" class="hidden max-w-md mx-auto py-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+          <div class="text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto shadow-sm">
+              <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Admin Panel Login</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Enter your administrator credentials to manage and publish student content.</p>
+          </div>
+
+          <div id="admin-login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+            Invalid User ID or Password. Please try again.
+          </div>
+
+          <form id="admin-login-form" class="space-y-4">
+            <div>
+              <label for="admin-login-id" class="block text-xs font-semibold text-slate-700 mb-1">User ID</label>
+              <input id="admin-login-id" type="text" required autocomplete="username" placeholder="Enter user ID"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <div>
+              <label for="admin-login-pw" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <div class="relative">
+                <input id="admin-login-pw" type="password" required autocomplete="current-password" placeholder="Enter password"
+                  class="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                <button id="toggle-admin-pw" type="button" aria-label="Show or hide password"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Sign In to Admin Panel</span>
+            </button>
+          </form>
+
+          <button id="btn-admin-back-student" type="button"
+            class="w-full py-2 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition">
+            Back to Student Panel
+          </button>
+        </div>
+      </div>
+
+      <!-- Authenticated Admin Control Center -->
+      <div id="admin-authenticated-view" class="hidden space-y-6">
+      <!-- Admin Header & Live Sync Info -->
+      <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full mb-2">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Admin Control Center
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold">Manage &amp; Publish Student Content</h2>
+          <p class="text-slate-300 text-sm mt-1">Changes, category edits, and publish toggles immediately update the Student Panel.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-white/10 rounded-xl px-3 py-2 text-center">
+            <div id="stat-admin-quizzes" class="text-lg font-bold">0</div>
+            <div class="text-[11px] text-slate-300">Quizzes</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-2 text-center">
+            <div id="stat-admin-categories" class="text-lg font-bold">0</div>
+            <div class="text-[11px] text-slate-300">Categories</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-2 text-center">
+            <div id="stat-admin-pyqs" class="text-lg font-bold">0</div>
+            <div class="text-[11px] text-slate-300">PYQs</div>
+          </div>
+          <div class="bg-white/10 rounded-xl px-3 py-2 text-center">
+            <div id="stat-admin-pdfs" class="text-lg font-bold">0</div>
+            <div class="text-[11px] text-slate-300">Q&amp;A PDFs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Nav -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-admin-tab="quizzes" class="admin-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i data-lucide="list-checks" class="w-4 h-4"></i>
+            <span>Quizzes &amp; Categories</span>
+          </button>
+          <button type="button" data-admin-tab="pyq" class="admin-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i data-lucide="file-clock" class="w-4 h-4"></i>
+            <span>Publish PYQ</span>
+          </button>
+          <button type="button" data-admin-tab="qapdf" class="admin-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Publish Q&amp;A PDF</span>
+          </button>
+        </div>
+        <button id="btn-admin-logout" type="button"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition flex items-center gap-1.5">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+
+      <!-- Admin Tab Content -->
+      <div id="admin-content" class="fade-in"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- In-page Preview / Confirm Modal -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Preview</h3>
+        <button id="modal-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm text-slate-700 space-y-3"></div>
+      <div id="modal-footer" class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2"></div>
     </div>
-      <!-- ================= JAVASCRIPT APPLICATION LOGIC ================= -->
-    <script>
-        // Security: Stored SHA-256 Digest Hashes
-        const ADMIN_USER_HASH = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"; 
-        const ADMIN_PASS_HASH = "ca29dfddafaa5d2784570fd0e7686b245086ee8670bf3c5b5aa811a21626f839"; 
+  </div>
 
-        // Sound Synthesis Settings
-        let soundEnabled = true;
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-        function playSound(type) {
-            if (!soundEnabled) return;
-            try {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
+  <script>
+    (function () {
+      const STORAGE_KEY = 'eduportal_state_v1';
 
-                const now = audioCtx.currentTime;
-                if (type === 'click') {
-                    osc.frequency.setValueAtTime(400, now);
-                    gain.gain.setValueAtTime(0.05, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                    osc.start(now);
-                    osc.stop(now + 0.05);
-                } else if (type === 'correct') {
-                    osc.frequency.setValueAtTime(523.25, now); // C5
-                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                    osc.start(now);
-                    osc.stop(now + 0.2);
-                } else if (type === 'incorrect') {
-                    osc.frequency.setValueAtTime(220, now);
-                    osc.frequency.setValueAtTime(180, now + 0.08);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                    osc.start(now);
-                    osc.stop(now + 0.2);
-                }
-            } catch(e) {}
+      const DEFAULT_STATE = {
+        role: 'student', // 'student' | 'admin'
+        studentTab: 'quizzes', // 'quizzes' | 'pyq' | 'qapdf'
+        adminTab: 'quizzes', // 'quizzes' | 'pyq' | 'qapdf'
+        studentFilterCategory: 'ALL',
+        studentSearch: '',
+        categories: ['Social Science', 'Science', 'Mathematics', 'English'],
+        quizTitles: [
+          'Indian Constitution & Democratic Politics',
+          'Modern World History: Industrial Revolution',
+          'Civics Chapter 1 Quiz',
+          'Geography & Resources Quiz'
+        ],
+        quizzes: [
+          {
+            id: 'quiz-1',
+            title: 'Indian Constitution & Democratic Politics',
+            category: 'Social Science',
+            published: true,
+            createdAt: '2026-11-20',
+            questions: [
+              {
+                id: 'q-101',
+                question: 'Which article of the Indian Constitution deals with the Right to Equality?',
+                options: {
+                  A: 'Articles 14 to 18',
+                  B: 'Articles 19 to 22',
+                  C: 'Articles 23 to 24',
+                  D: 'Articles 25 to 28'
+                },
+                correct: 'A'
+              },
+              {
+                id: 'q-102',
+                question: 'Who was the Chairman of the Drafting Committee of the Indian Constitution?',
+                options: {
+                  A: 'Dr. Rajendra Prasad',
+                  B: 'Dr. B. R. Ambedkar',
+                  C: 'Jawaharlal Nehru',
+                  D: 'Sardar Vallabhbhai Patel'
+                },
+                correct: 'B'
+              },
+              {
+                id: 'q-103',
+                question: 'Which level of government in India handles Panchayati Raj institutions?',
+                options: {
+                  A: 'Central Government',
+                  B: 'State Judiciary',
+                  C: 'Local Self-Government',
+                  D: 'Union Territories Council'
+                },
+                correct: 'C'
+              }
+            ]
+          },
+          {
+            id: 'quiz-2',
+            title: 'Modern World History: Industrial Revolution',
+            category: 'Social Science',
+            published: true,
+            createdAt: '2026-11-22',
+            questions: [
+              {
+                id: 'q-201',
+                question: 'In which country did the Industrial Revolution first begin in the 18th century?',
+                options: {
+                  A: 'France',
+                  B: 'Germany',
+                  C: 'Great Britain',
+                  D: 'United States'
+                },
+                correct: 'C'
+              },
+              {
+                id: 'q-202',
+                question: 'Who invented the improved steam engine in 1769?',
+                options: {
+                  A: 'James Watt',
+                  B: 'Eli Whitney',
+                  C: 'Michael Faraday',
+                  D: 'George Stephenson'
+                },
+                correct: 'A'
+              }
+            ]
+          },
+          {
+            id: 'quiz-3',
+            title: 'Linear Equations & Quadratic Basics (Draft)',
+            category: 'Mathematics',
+            published: false,
+            createdAt: '2026-11-25',
+            questions: [
+              {
+                id: 'q-301',
+                question: 'What is the discriminant of the quadratic equation ax² + bx + c = 0?',
+                options: {
+                  A: 'b² + 4ac',
+                  B: 'b² - 4ac',
+                  C: '4ac - b²',
+                  D: '2a / b'
+                },
+                correct: 'B'
+              }
+            ]
+          }
+        ],
+        pyqs: [
+          {
+            id: 'pyq-1',
+            title: 'Social Science Board Examination Paper',
+            category: 'Social Science',
+            year: '2025',
+            published: true,
+            fileName: 'Social_Science_PYQ_2025.pdf',
+            fileDataUrl: null,
+            content:
+              'Section A (1 Mark Each):\n1. Define federalism and name two key features.\n2. Mention one major cause of the Non-Cooperation Movement.\n3. What is meant by sustainable development?\n\nSection B (3 Marks Each):\n4. Explain the role of print culture in the growth of nationalism in India.\n5. Compare formal and informal sources of credit in rural areas.\n\nSection C (5 Marks Each):\n6. Describe the geographical conditions required for the cultivation of rice and wheat.'
+          },
+          {
+            id: 'pyq-2',
+            title: 'Social Science Annual Question Paper',
+            category: 'Social Science',
+            year: '2024',
+            published: true,
+            fileName: 'Social_Science_PYQ_2024.pdf',
+            fileDataUrl: null,
+            content:
+              'Section A:\n1. Name the treaty that recognized Greece as an independent nation in 1832.\n2. Which soil type is ideal for growing cotton?\n\nSection B:\n3. Explain how power sharing reduces conflict among social groups.\n4. State three functions of political parties in a democracy.'
+          },
+          {
+            id: 'pyq-3',
+            title: 'Science Model & Previous Paper (Draft)',
+            category: 'Science',
+            year: '2025',
+            published: false,
+            fileName: 'Science_PYQ_2025.pdf',
+            fileDataUrl: null,
+            content:
+              '1. State Ohm\'s Law and draw a labelled circuit diagram.\n2. Balance the chemical equation: Fe + H2O -> Fe3O4 + H2.'
+          }
+        ],
+        qaPdfs: [
+          {
+            id: 'qa-1',
+            title:  'Social Science Chapterwise Q&A Bank',
+            category: 'Social Science',
+            published: true,
+            fileName: 'Social_Science_QA_Bank.pdf',
+            fileDataUrl: null,
+            content:
+              'Q1. What is the difference between coming together and holding together federations?\nAns: In "coming together" federations (e.g., USA, Switzerland), independent states pool sovereignty to form a bigger unit. In "holding together" federations (e.g., India, Spain), a large country divides power between constituent states and the national government.\n\nQ2. Why are multipurpose river valley projects called the "temples of modern India"?\nAns: Jawaharlal Nehru termed them so because they integrate agricultural development, flood control, irrigation, and hydroelectricity generation.\n\nQ3. What is disguised unemployment?\nAns: A situation where more people are engaged in an activity (commonly agriculture) than actually required, so removing a few workers does not reduce total output.'
+          },
+          {
+            id: 'qa-2',
+            title: 'Geography & Resources Short Q&A Notes',
+            category: 'Social Science',
+            published: true,
+            fileName: 'Geography_Resources_QA.pdf',
+            fileDataUrl: null,
+            content:
+              'Q1. Classify resources on the basis of exhaustibility.\nAns: Renewable resources (solar, wind, water) and Non-renewable resources (minerals, fossil fuels).\n\nQ2. What is Agenda 21?\nAns: A declaration signed by world leaders in 1992 at UNCED in Rio de Janeiro aiming at achieving global sustainable development.'
+          }
+        ]
+      };
+
+      // Admin credentials & session auth
+      const ADMIN_USER_ID = 'admin';
+      const ADMIN_PASSWORD = 'dras123@';
+      const ADMIN_AUTH_KEY = 'eduportal_admin_auth_v1';
+      let adminAuthenticated = false;
+      try {
+        adminAuthenticated = sessionStorage.getItem(ADMIN_AUTH_KEY) === '1';
+      } catch (e) {
+        adminAuthenticated = false;
+      }
+
+      // Ephemeral UI state (not persisted)
+      let activeQuizSession = null; // { quizId, currentIndex, answers: { [qId]: 'A'|'B'|'C'|'D' }, submitted: false }
+      let editingCategoryIndex = null;
+      let editingQuizTitleIndex = null;
+      let adminQuizDraft = createEmptyQuizDraft();
+      let editingQuizId = null;
+      let editingQuestionId = null;
+      let editingPyqId = null;
+      let editingQaId = null;
+
+      function createEmptyQuizDraft() {
+        return {
+          title: '',
+          category: '',
+          published: true,
+          questions: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.categories)) {
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          }
+          if (!Array.isArray(parsed.quizTitles) || parsed.quizTitles.length === 0) {
+            parsed.quizTitles = JSON.parse(JSON.stringify(DEFAULT_STATE.quizTitles));
+          }
+          return parsed;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage unavailable in restricted context; in-memory state still works
+        }
+      }
+
+      let state = loadState();
+        if (!adminQuizDraft.category && state.categories.length > 0) {
+        adminQuizDraft.category = state.categories[0];
+      }
+
+      // Utility: Escape HTML
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Utility: Toast Notification
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors =
+          type === 'error'
+            ? 'bg-rose-600 text-white'
+            : type === 'info'
+            ? 'bg-slate-800 text-white'
+            : 'bg-emerald-600 text-white';
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 fade-in ${colors}`;
+        toast.innerHTML = `<span>${esc(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 2800);
+      }
+
+      // Utility: In-page Modal
+      function openModal(title, bodyHtml, footerHtml = '') {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-footer').innerHTML = footerHtml;
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+     function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      function confirmAction(title, message, onConfirm) {
+        openModal(
+          title,
+          `<p class="text-slate-600">${esc(message)}</p>`,
+          `<button id="modal-cancel-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 transition">Cancel</button>
+           <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Confirm</button>`
+        );
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      // Minimal Pure-JS Valid PDF Generator (creates a real downloadable .pdf for any PYQ or Q&A item)
+      function generatePdfBlob(title, subtitle, bodyText) {
+        const sanitize = (s) =>
+          String(s || '')
+            .replace(/[^\x20-\x7E\n]/g, ' ')
+            .replace(/\\/g, '\\\\')
+            .replace(/\(/g, '\\(')
+            .replace(/\)/g, '\\)');
+
+        const rawLines = [];
+        rawLines.push(title);
+        rawLines.push(subtitle);
+        rawLines.push('------------------------------------------------------------');
+        const paragraphs = String(bodyText || '').split('\n');
+        for (const p of paragraphs) {
+          if (!p.trim()) {
+            rawLines.push('');
+            continue;
+          }
+          // Wrap at ~82 chars
+          let remaining = p.trim();
+          while (remaining.length > 82) {
+            let cut = remaining.lastIndexOf(' ', 82);
+            if (cut <= 0) cut = 82;
+            rawLines.push(remaining.slice(0, cut));
+            remaining = remaining.slice(cut).trim();
+          }
+          if (remaining) rawLines.push(remaining);
         }
 
-        function toggleAudio() {
-            soundEnabled = !soundEnabled;
-            const icon = document.getElementById('sound-icon');
-            if (soundEnabled) {
-                icon.className = 'fa-solid fa-volume-high text-sm';
-                showToast('Sound Enabled', 'info');
+        const linesPerPage = 44;
+        const pages = [];
+        for (let i = 0; i < rawLines.length; i += linesPerPage) {
+          pages.push(rawLines.slice(i, i + linesPerPage));
+        }
+        if (pages.length === 0) pages.push([title]);
+
+        // Build PDF objects
+        let objects = [];
+        // 1: Catalog, 2: Pages, 3: Font
+        const pageObjIds = [];
+        const contentObjIds = [];
+        let nextId = 4;
+        for (let i = 0; i < pages.length; i++) {
+          pageObjIds.push(nextId++);
+          contentObjIds.push(nextId++);
+        }
+
+      objects.push(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+        objects.push(
+          `2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>\nendobj\n`
+        );
+        objects.push(
+          `3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`
+        );
+
+        pages.forEach((pageLines, idx) => {
+          const pId = pageObjIds[idx];
+          const cId = contentObjIds[idx];
+          objects.push(
+            `${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cId} 0 R >>\nendobj\n`
+          );
+          let stream = 'BT\n/F1 11 Tf\n50 742 Td\n15 TL\n';
+          pageLines.forEach((line, lIdx) => {
+            const safe = sanitize(line);
+            if (idx === 0 && lIdx === 0) {
+              stream += `/F1 14 Tf (${safe}) Tj T*\n/F1 11 Tf `;
             } else {
-                icon.className = 'fa-solid fa-volume-xmark text-sm';
-                showToast('Sound Muted', 'info');
+              stream += `(${safe}) Tj T*\n`;
             }
+          });
+          stream += 'ET\n';
+          objects.push(
+            `${cId} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`
+          );
+        });
+
+        let pdf = '%PDF-1.4\n';
+        const offsets = [0];
+        for (const obj of objects) {
+          offsets.push(pdf.length);
+          pdf += obj;
+        }
+        const xrefPos = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n`;
+        pdf += '0000000000 65535 f \n';
+        for (let i = 1; i < offsets.length; i++) {
+          pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        }
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+        return new Blob([pdf], { type: 'application/pdf' });
+      }
+
+      function downloadDocPdf(item, kindLabel) {
+        if (item.fileDataUrl) {
+          const a = document.createElement('a');
+          a.href = item.fileDataUrl;
+          a.download = item.fileName || `${item.title.replace(/\s+/g, '_')}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Downloading ${a.download}`);
+          return;
+        }
+        const subtitle = `${kindLabel} | Category: ${item.category}${item.year ? ' | Year: ' + item.year : ''}`;
+        const blob = generatePdfBlob(item.title, subtitle, item.content);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = item.fileName || `${item.title.replace(/\s+/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${a.download}`);
+      }
+
+      function previewDocItem(item, kindLabel) {
+        const badge = item.year
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Year ${esc(item.year)}</span>`
+          : '';
+        const uploadedNote = item.fileDataUrl
+          ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs flex items-center justify-between gap-2">
+               <span>Uploaded PDF attached: <strong>${esc(item.fileName)}</strong></span>
+             </div>`
+          : '';
+        openModal(
+      item.title,
+          `<div class="flex flex-wrap items-center gap-2 mb-2">
+             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">${esc(item.category)}</span>
+             ${badge}
+             <span class="text-xs text-slate-500">${esc(kindLabel)}</span>
+           </div>
+           ${uploadedNote}
+           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 whitespace-pre-wrap font-mono text-xs sm:text-sm text-slate-800 leading-relaxed">${esc(item.content || 'PDF file ready for download.')}</div>`,
+          `<button id="modal-dl-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center gap-2">
+             <i data-lucide="download" class="w-4 h-4"></i> Download PDF
+           </button>`
+        );
+        document.getElementById('modal-dl-btn').addEventListener('click', () => {
+          downloadDocPdf(item, kindLabel);
+        });
+      }
+
+      // ==================== RENDERING ====================
+      function renderAll() {
+        updateHeaderAndStats();
+        if (state.role === 'student') {
+          document.getElementById('student-panel').classList.remove('hidden');
+          document.getElementById('admin-panel').classList.add('hidden');
+          renderStudentPanel();
+        } else {
+          document.getElementById('student-panel').classList.add('hidden');
+          document.getElementById('admin-panel').classList.remove('hidden');
+          renderAdminPanel();
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function updateHeaderAndStats() {
+        const btnStudent = document.getElementById('btn-role-student');
+        const btnAdmin = document.getElementById('btn-role-admin');
+        if (state.role === 'student') {
+          btnStudent.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigo-600 shadow-sm';
+          btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        } else {
+          btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-900 text-white shadow-sm';
+          btnStudent.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
         }
 
-        // Crypto Hash Helper
-        async function sha256(message) {
-            const msgBuffer = new TextEncoder().encode(message);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        const pubQuizzes = state.quizzes.filter((q) => q.published).length;
+        const pubPyqs = state.pyqs.filter((p) => p.published).length;
+        const pubPdfs = state.qaPdfs.filter((d) => d.published).length;
+
+        document.getElementById('stat-student-quizzes').textContent = pubQuizzes;
+        document.getElementById('stat-student-pyqs').textContent = pubPyqs;
+        document.getElementById('stat-student-pdfs').textContent = pubPdfs;
+
+        document.getElementById('stat-admin-quizzes').textContent = state.quizzes.length;
+        document.getElementById('stat-admin-categories').textContent = state.categories.length;
+        document.getElementById('stat-admin-pyqs').textContent = state.pyqs.length;
+        document.getElementById('stat-admin-pdfs').textContent = state.qaPdfs.length;
+      }
+
+      // ==================== STUDENT PANEL ====================
+      function renderStudentPanel() {
+        // Tabs
+        document.querySelectorAll('.student-tab-btn').forEach((btn) => {
+          const active = btn.dataset.studentTab === state.studentTab;
+          btn.className = active
+            ? 'student-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-xs'
+            : 'student-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+        });
+
+        // Category filter dropdown
+        const catSelect = document.getElementById('student-category-filter');
+        const options = ['<option value="ALL">All Categories</option>'].concat(
+          state.categories.map(
+            (c) => `<option value="${esc(c)}" ${state.studentFilterCategory === c ? 'selected' : ''}>${esc(c)}</option>`
+          )
+        );
+        catSelect.innerHTML = options.join('');
+        if (state.studentFilterCategory !== 'ALL' && !state.categories.includes(state.studentFilterCategory)) {
+          state.studentFilterCategory = 'ALL';
+          catSelect.value = 'ALL';
         }
 
-        // Application State & Storage Initializers
-        let currentPortal = 'student';
-        let currentStudentTab = 'pdfs';
-        let selectedClassFilter = 'ALL';
-        let selectedSubCatFilter = 'ALL';
-        let isAdminAuthenticated = sessionStorage.getItem('ne_admin_session') === 'true';
+        const searchEl = document.getElementById('student-search');
+        if (searchEl.value !== state.studentSearch) searchEl.value = state.studentSearch;
 
-        // Mock Initial Data (Class 1 to 10 + SEBA/NA)
-        const initialPdfs = [
-            {
-                id: 'pdf-1',
-                title: 'Class 10 General Science SEBA Model Question Paper 2025',
-                classCat: 'Class 10',
-                subCat: 'SEBA',
-                subject: 'General Science',
-                date: '2026-02-15',
-                downloads: 412,
-                description: 'Complete model paper covering Physics, Chemistry, and Biology modules according to SEBA 2025 syllabus.'
-            },
-            {
-                id: 'pdf-2',
-                title: 'Class 9 Mathematics Unit Test Sample Paper',
-                classCat: 'Class 9',
-                subCat: 'NA',
-                subject: 'Mathematics',
-                date: '2026-01-20',
-                downloads: 289,
-                description: 'Includes Algebra, Geometry, and Trigonometry foundational questions with solution hints.'
-            },
-            {
-                id: 'pdf-3',
-                title: 'Class 8 Social Science Geography & History Notes',
-                classCat: 'Class 8',
-                subCat: 'SEBA',
-                subject: 'Social Science',
-                date: '2026-03-01',
-                downloads: 175,
-                description: 'Key concepts of Indian History and Physical Geography for Class 8 term exams.'
-            },
-            {
-                id: 'pdf-4',
-                title: 'Class 5 English Grammar Practice Worksheet',
-                classCat: 'Class 5',
-                subCat: 'NA',
-                subject: 'English',
-                date: '2026-02-28',
-                downloads: 98,
-                description: 'Elementary grammar exercises on Tenses, Prepositions, and Vocabulary building.'
-            }
-        ];
-
-        const initialQuizzes = [
-            {
-                id: 'quiz-1',
-                title: 'Class 10 Science Objective Mock Test',
-                classCat: 'Class 10',
-                subCat: 'SEBA',
-                timeLimit: 5,
-                questions: [
-                    {
-                        question: 'Which element is liquid at room temperature?',
-                        options: ['Mercury', 'Sodium', 'Magnesium', 'Iron'],
-                        correctIndex: 0,
-                        explanation: 'Mercury (Hg) is the only metallic element that remains liquid at standard room temperature.'
-                    },
-                    {
-                        question: 'What is the functional unit of the human kidney?',
-                        options: ['Neuron', 'Nephron', 'Alveoli', 'Liver Cell'],
-                        correctIndex: 1,
-                        explanation: 'Nephrons are the microscopic structural and functional units of the kidneys.'
-                    },
-                    {
-                        question: 'Light entering the eye is controlled by which part?',
-                        options: ['Cornea', 'Iris', 'Retina', 'Pupil'],
-                        correctIndex: 1,
-                        explanation: 'The Iris controls the size of the pupil and thus the amount of light entering the eye.'
-                    }
-                ]
-            },
-            {
-                id: 'quiz-2',
-                title: 'Class 8 Mathematics Basics Speed Quiz',
-                classCat: 'Class 8',
-                subCat: 'NA',
-                timeLimit: 3,
-                questions: [
-                    {
-                        question: 'What is the square root of 625?',
-                        options: ['15', '25', '35', '45'],
-                        correctIndex: 1,
-                        explanation: '25 multiplied by 25 equals 625.'
-                    },
-                    {
-                        question: 'Sum of all angles of a quadrilateral is:',
-                        options: ['180°', '270°', '360°', '540°'],
-                        correctIndex: 2,
-                        explanation: 'The interior angles of any simple four-sided polygon sum to 360 degrees.'
-                    }
-                ]
-            }
-        ];
-
-        // Fetch from LocalStorage or initialize
-        let pdfList = JSON.parse(localStorage.getItem('ne_pdfs')) || initialPdfs;
-        let quizList = JSON.parse(localStorage.getItem('ne_quizzes')) || initialQuizzes;
-
-        function saveStorage() {
-            localStorage.setItem('ne_pdfs', JSON.stringify(pdfList));
-            localStorage.setItem('ne_quizzes', JSON.stringify(quizList));
+        const container = document.getElementById('student-content');
+        if (activeQuizSession) {
+          renderQuizRunner(container);
+          return;
         }
 
-        // Navigation & Tab Switching
-        function switchPortal(portal) {
-            playSound('click');
-            if (portal === 'admin' && !isAdminAuthenticated) {
-                document.getElementById('admin-auth-modal').classList.remove('hidden');
+        const qFilter = (item) => {
+          const catOk = state.studentFilterCategory === 'ALL' || item.category === state.studentFilterCategory;
+          const s = state.studentSearch.trim().toLowerCase();
+          const searchOk = !s || item.title.toLowerCase().includes(s) || item.category.toLowerCase().includes(s);
+          return item.published && catOk && searchOk;
+        };
+
+        if (state.studentTab === 'quizzes') {
+          const list = state.quizzes.filter(qFilter);
+          if (list.length === 0) {
+            container.innerHTML = emptyStateHtml('No published quizzes match your filter.', 'Switch to Admin Panel to publish or create a quiz.');
+            return;
+          }
+          container.innerHTML = `
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${list
+                .map(
+                  (quiz) => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${esc(quiz.category)}</span>
+                      <span class="text-xs font-medium text-slate-500">${quiz.questions.length} Question${quiz.questions.length === 1 ? '' : 's'}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 leading-snug">${esc(quiz.title)}</h3>
+                    <p class="text-xs text-slate-500 mt-1.5">Multiple Choice (A, B, C, D) &bull; Instant Score</p>
+                  </div>
+                  <button type="button" data-start-quiz="${esc(quiz.id)}"
+                    class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span>Start Quiz</span>
+                  </button>
+                </article>`
+                )
+                .join('')}
+            </div>`;
+          container.querySelectorAll('[data-start-quiz]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const quiz = state.quizzes.find((q) => q.id === btn.dataset.startQuiz);
+              if (!quiz || quiz.questions.length === 0) {
+                showToast('This quiz has no questions yet.', 'error');
                 return;
-            }
-
-            currentPortal = portal;
-            const studentPortal = document.getElementById('student-portal');
-            const adminPortal = document.getElementById('admin-portal');
-            const quizArena = document.getElementById('quiz-arena');
-            const quizResults = document.getElementById('quiz-results');
-
-            const studentBtn = document.getElementById('nav-student-btn');
-            const adminBtn = document.getElementById('nav-admin-btn');
-            const logoutBtn = document.getElementById('admin-logout-btn');
-
-            if (portal === 'student') {
-                studentPortal.classList.remove('hidden');
-                adminPortal.classList.add('hidden');
-                quizArena.classList.add('hidden');
-                quizResults.classList.add('hidden');
-
-                studentBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400";
-                adminBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all";
-                renderStudentPortal();
-            } else {
-                studentPortal.classList.add('hidden');
-                adminPortal.classList.remove('hidden');
-                quizArena.classList.add('hidden');
-                quizResults.classList.add('hidden');
-
-                adminBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all shadow-sm bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400";
-                studentBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all";
-                
-                if (isAdminAuthenticated) {
-                    logoutBtn.classList.remove('hidden');
-                }
-                renderAdminQuestionsBuilder();
-            }
-        }
-
-        function switchStudentTab(tab) {
-            playSound('click');
-            currentStudentTab = tab;
-            const pdfSection = document.getElementById('section-pdfs');
-            const quizSection = document.getElementById('section-quizzes');
-            const pdfBtn = document.getElementById('tab-pdf-btn');
-            const quizBtn = document.getElementById('tab-quiz-btn');
-
-            if (tab === 'pdfs') {
-                pdfSection.classList.remove('hidden');
-                quizSection.classList.add('hidden');
-                pdfBtn.className = "py-3 border-b-2 border-brand-500 text-brand-600 dark:text-brand-400 flex items-center gap-2 font-semibold";
-                quizBtn.className = "py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 font-semibold";
-            } else {
-                pdfSection.classList.add('hidden');
-                quizSection.classList.remove('hidden');
-                quizBtn.className = "py-3 border-b-2 border-brand-500 text-brand-600 dark:text-brand-400 flex items-center gap-2 font-semibold";
-                pdfBtn.className = "py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 font-semibold";
-            }
-            renderStudentPortal();
-        }
-
-        // Render Class Category Chips
-        function renderClassChips() {
-            const container = document.getElementById('class-category-chips');
-            const classes = ['ALL', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'];
-            
-            container.innerHTML = classes.map(c => {
-                const isActive = selectedClassFilter === c;
-                const activeClass = isActive 
-                    ? 'bg-brand-600 text-white font-bold shadow-sm' 
-                    : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200';
-                return `<button onclick="setClassFilter('${c}')" class="px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${activeClass}">${c}</button>`;
-            }).join('');
-        }
-
-        function setClassFilter(classCat) {
-            playSound('click');
-            selectedClassFilter = classCat;
-            renderClassChips();
-            renderStudentPortal();
-        }
-
-        function setSubCategoryFilter(subCat) {
-            playSound('click');
-            selectedSubCatFilter = subCat;
-            ['ALL', 'SEBA', 'NA'].forEach(sc => {
-                const btn = document.getElementById(`subcat-filter-${sc}`);
-                if (sc === subCat) {
-                    btn.className = "px-3 py-1.5 rounded-lg transition bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 font-bold shadow-sm";
-                } else {
-                    btn.className = "px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-slate-900";
-                }
+              }
+              activeQuizSession = { quizId: quiz.id, currentIndex: 0, answers: {}, submitted: false };
+              renderStudentPanel();
+              if (window.lucide) lucide.createIcons();
             });
-            renderStudentPortal();
-        }
-
-        // Render Student Data
-        function renderStudentPortal() {
-            const searchQuery = (document.getElementById('student-search').value || '').toLowerCase();
-
-            // Filter PDFs
-            const filteredPdfs = pdfList.filter(item => {
-                const matchClass = selectedClassFilter === 'ALL' || item.classCat === selectedClassFilter;
-                const matchSub = selectedSubCatFilter === 'ALL' || item.subCat === selectedSubCatFilter;
-                const matchSearch = item.title.toLowerCase().includes(searchQuery) || item.subject.toLowerCase().includes(searchQuery);
-                return matchClass && matchSub && matchSearch;
-            });
-
-            // Filter Quizzes
-            const filteredQuizzes = quizList.filter(item => {
-                const matchClass = selectedClassFilter === 'ALL' || item.classCat === selectedClassFilter;
-                const matchSub = selectedSubCatFilter === 'ALL' || item.subCat === selectedSubCatFilter;
-                const matchSearch = item.title.toLowerCase().includes(searchQuery);
-                return matchClass && matchSub && matchSearch;
-            });
-
-            document.getElementById('pdf-count-badge').innerText = filteredPdfs.length;
-            document.getElementById('quiz-count-badge').innerText = filteredQuizzes.length;
-
-            // Render PDF Grid
-            const pdfContainer = document.getElementById('section-pdfs');
-            if (filteredPdfs.length === 0) {
-                pdfContainer.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400"><i class="fa-solid fa-folder-open text-4xl mb-2"></i><p class="text-sm">No Question PDFs found matching filters.</p></div>`;
-            } else {
-                pdfContainer.innerHTML = filteredPdfs.map(pdf => `
-                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-700 hover:shadow-md transition flex flex-col justify-between space-y-4">
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="px-2.5 py-0.5 rounded-full font-bold bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300">${pdf.classCat}</span>
-                                <span class="px-2.5 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">${pdf.subCat}</span>
-                            </div>
-                            <h4 class="font-bold text-slate-900 dark:text-white text-base leading-snug">${pdf.title}</h4>
-                            <p class="text-xs text-slate-500 line-clamp-2">${pdf.description}</p>
-                        </div>
-                        <div class="pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs">
-                            <span class="text-slate-400"><i class="fa-solid fa-download mr-1"></i>${pdf.downloads} Downloads</span>
-                            <div class="flex gap-2">
-                                <button onclick="openPdfModal('${pdf.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 font-semibold">
-                                    Preview
-                                </button>
-                                <button onclick="downloadPdfFile('${pdf.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold hover:bg-brand-700">
-                                    Download
-                                </button>
-                            </div>
-                        </div>
+          });
+        } else if (state.studentTab === 'pyq') {
+          const list = state.pyqs.filter(qFilter);
+          if (list.length === 0) {
+            container.innerHTML = emptyStateHtml('No published PYQs match your filter.', 'Admin can publish Previous Year Questions from the Admin Panel.');
+            return;
+          }
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${list
+                .map(
+                  (item) => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">${esc(item.category)}</span>
+                      <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">PYQ ${esc(item.year || '')}</span>
                     </div>
-                `).join('');
-            }
-
-            // Render Quiz Grid
-            const quizContainer = document.getElementById('section-quizzes');
-            if (filteredQuizzes.length === 0) {
-                quizContainer.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400"><i class="fa-solid fa-stopwatch text-4xl mb-2"></i><p class="text-sm">No Live Quizzes currently available for selected filters.</p></div>`;
-            } else {
-                quizContainer.innerHTML = filteredQuizzes.map(quiz => `
-                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-700 hover:shadow-md transition flex flex-col justify-between space-y-4">
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${quiz.classCat}</span>
-                                <span class="px-2.5 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">${quiz.subCat}</span>
-                            </div>
-                            <h4 class="font-bold text-slate-900 dark:text-white text-base leading-snug">${quiz.title}</h4>
-                            <div class="flex items-center gap-4 text-xs text-slate-500 pt-1">
-                                <span><i class="fa-regular fa-clock mr-1 text-brand-500"></i>${quiz.timeLimit} Mins</span>
-                                <span><i class="fa-regular fa-circle-question mr-1 text-brand-500"></i>${quiz.questions.length} Questions</span>
-                            </div>
-                        </div>
-                        <button onclick="startQuizSession('${quiz.id}')" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition shadow-md shadow-brand-500/20">
-                            Start Live Quiz Session <i class="fa-solid fa-play ml-1"></i>
-                        </button>
-                    </div>
-                `).join('');
-            }
-        }
-
-        // Modal PDF Handler
-        let activePdfItem = null;
-        function openPdfModal(pdfId) {
-            playSound('click');
-            activePdfItem = pdfList.find(p => p.id === pdfId);
-            if (!activePdfItem) return;
-
-            document.getElementById('modal-pdf-title').innerText = activePdfItem.title;
-            document.getElementById('modal-pdf-meta').innerText = `${activePdfItem.classCat} | Sub-Board: ${activePdfItem.subCat} | Subject: ${activePdfItem.subject}`;
-            
-            document.getElementById('modal-pdf-content').innerHTML = `
-                <div class="p-6 bg-white dark:bg-slate-800 rounded-xl shadow-inner border border-slate-200 dark:border-slate-700 space-y-4">
-                    <div class="border-b border-slate-100 dark:border-slate-700 pb-3">
-                        <h4 class="font-bold text-base text-slate-800 dark:text-white">${activePdfItem.title}</h4>
-                        <p class="text-xs text-slate-500">Uploaded: ${activePdfItem.date}</p>
-                    </div>
-                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${activePdfItem.description}</p>
-                    <div class="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 text-xs text-amber-800 dark:text-amber-300">
-                        <i class="fa-solid fa-circle-info mr-1.5"></i> Notice: This official sample paper document is verified for North East Class 1-10 curriculum standards.
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('modal-download-btn').onclick = () => downloadPdfFile(pdfId);
-            document.getElementById('pdf-modal').classList.remove('hidden');
-        }
-
-        function closePdfModal() {
-            playSound('click');
-            document.getElementById('pdf-modal').classList.add('hidden');
-        }
-
-        function downloadPdfFile(pdfId) {
-            playSound('click');
-            const pdf = pdfList.find(p => p.id === pdfId);
-            if (pdf) {
-                pdf.downloads += 1;
-                saveStorage();
-                renderStudentPortal();
-
-                // Create Blob Download
-                const content = `Northeast Career Info - Official Question Document\nTitle: ${pdf.title}\nCategory: ${pdf.classCat} (${pdf.subCat})\nSubject: ${pdf.subject}\nDescription: ${pdf.description}\n\nDownloaded via Northeast Career Info Portal.`;
-                const blob = new Blob([content], { type: 'text/plain' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${pdf.title.replace(/\s+/g, '_')}.txt`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-
-                showToast(`Downloading: ${pdf.title}`, 'success');
-            }
-        }
-
-        // Live Quiz Session Engine
-        let activeQuiz = null;
-        let activeQuestionIdx = 0;
-        let quizAnswers = [];
-        let bookmarkedQuestions = [];
-        let quizTimerInterval = null;
-        let timeRemainingSeconds = 0;
-
-        function startQuizSession(quizId) {
-            playSound('click');
-            activeQuiz = quizList.find(q => q.id === quizId);
-            if (!activeQuiz) return;
-
-            activeQuestionIdx = 0;
-            quizAnswers = new Array(activeQuiz.questions.length).fill(null);
-            bookmarkedQuestions = new Array(activeQuiz.questions.length).fill(false);
-            timeRemainingSeconds = activeQuiz.timeLimit * 60;
-
-            document.getElementById('student-portal').classList.add('hidden');
-            document.getElementById('quiz-arena').classList.remove('hidden');
-            document.getElementById('quiz-results').classList.add('hidden');
-
-            document.getElementById('arena-quiz-title').innerText = activeQuiz.title;
-            document.getElementById('arena-quiz-class').innerText = `${activeQuiz.classCat} (${activeQuiz.subCat})`;
-
-            startTimer();
-            renderQuizQuestion();
-        }
-
-        function startTimer() {
-            clearInterval(quizTimerInterval);
-            updateTimerDisplay();
-            quizTimerInterval = setInterval(() => {
-                timeRemainingSeconds--;
-                updateTimerDisplay();
-                if (timeRemainingSeconds <= 0) {
-                    clearInterval(quizTimerInterval);
-                    showToast('Time limit expired! Auto-submitting quiz.', 'info');
-                    submitQuizAnswers();
-                }
-            }, 1000);
-        }
-
-        function updateTimerDisplay() {
-            const mins = Math.floor(timeRemainingSeconds / 60);
-            const secs = timeRemainingSeconds % 60;
-            document.getElementById('quiz-timer').innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        }
-
-        function renderQuizQuestion() {
-            const q = activeQuiz.questions[activeQuestionIdx];
-            const totalQ = activeQuiz.questions.length;
-
-            // Update Indicator & Progress
-            document.getElementById('question-indicator').innerText = `Question ${activeQuestionIdx + 1} of ${totalQ}`;
-            const progressPercent = ((activeQuestionIdx + 1) / totalQ) * 100;
-            document.getElementById('quiz-progress').style.width = `${progressPercent}%`;
-
-            // Flag Bookmark Button
-            const bmBtn = document.getElementById('bookmark-btn');
-            if (bookmarkedQuestions[activeQuestionIdx]) {
-                bmBtn.className = "text-xs px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 border border-amber-300 dark:border-amber-800 font-bold";
-            } else {
-                bmBtn.className = "text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50";
-            }
-
-            document.getElementById('question-text').innerText = q.question;
-
-            // Render Options
-            const optionsContainer = document.getElementById('options-container');
-            optionsContainer.innerHTML = q.options.map((opt, idx) => {
-                const isSelected = quizAnswers[activeQuestionIdx] === idx;
-                const borderClass = isSelected 
-                    ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-900 dark:text-brand-300 font-semibold shadow-sm' 
-                    : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50';
-
-                return `
-                    <button onclick="selectQuizOption(${idx})" class="w-full text-left p-4 rounded-xl border ${borderClass} transition flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-600 dark:text-slate-300">${String.fromCharCode(65 + idx)}</span>
-                            <span class="text-sm text-slate-800 dark:text-slate-200">${opt}</span>
-                        </div>
-                        ${isSelected ? '<i class="fa-solid fa-circle-check text-brand-500"></i>' : ''}
+                    <h3 class="text-base font-bold text-slate-900 leading-snug">${esc(item.title)}</h3>
+                    <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${esc(item.fileName || 'Previous Year Question Paper')}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-preview-pyq="${esc(item.id)}"
+                      class="flex-1 py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                      <span>Preview</span>
                     </button>
-                `;
-            }).join('');
-
-            // Controls Visibility
-            document.getElementById('prev-q-btn').disabled = activeQuestionIdx === 0;
-            if (activeQuestionIdx === totalQ - 1) {
-                document.getElementById('next-q-btn').classList.add('hidden');
-                document.getElementById('submit-quiz-btn').classList.remove('hidden');
-            } else {
-                document.getElementById('next-q-btn').classList.remove('hidden');
-                document.getElementById('submit-quiz-btn').classList.add('hidden');
-            }
-        }
-
-        function selectQuizOption(optIdx) {
-            playSound('click');
-            quizAnswers[activeQuestionIdx] = optIdx;
-            renderQuizQuestion();
-        }
-
-        function toggleBookmarkCurrentQuestion() {
-            playSound('click');
-            bookmarkedQuestions[activeQuestionIdx] = !bookmarkedQuestions[activeQuestionIdx];
-            renderQuizQuestion();
-        }
-
-        function navigateQuizQuestion(step) {
-            playSound('click');
-            activeQuestionIdx += step;
-            renderQuizQuestion();
-        }
-
-        function exitQuizSession() {
-            if (confirm("Are you sure you want to exit? Your quiz progress will be lost.")) {
-                clearInterval(quizTimerInterval);
-                backToStudentPortal();
-            }
-        }
-
-        function submitQuizAnswers() {
-            clearInterval(quizTimerInterval);
-            playSound('correct');
-
-            let score = 0;
-            activeQuiz.questions.forEach((q, idx) => {
-                if (quizAnswers[idx] === q.correctIndex) {
-                    score++;
-                }
+                    <button type="button" data-download-pyq="${esc(item.id)}"
+                      class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                      <i data-lucide="download" class="w-4 h-4"></i>
+                      <span>PDF</span>
+                    </button>
+                  </div>
+                </article>`
+                )
+                .join('')}
+            </div>`;
+          container.querySelectorAll('[data-preview-pyq]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const item = state.pyqs.find((p) => p.id === btn.dataset.previewPyq);
+              if (item) previewDocItem(item, 'Previous Year Question (PYQ)');
             });
-
-            const total = activeQuiz.questions.length;
-            const accuracy = Math.round((score / total) * 100);
-
-            document.getElementById('quiz-arena').classList.add('hidden');
-            document.getElementById('quiz-results').classList.remove('hidden');
-
-            document.getElementById('res-score').innerText = `${score} / ${total}`;
-            document.getElementById('res-accuracy').innerText = `${accuracy}%`;
-         function backToStudentPortal() {
-            playSound('click');
-            document.getElementById('quiz-results').classList.add('hidden');
-            document.getElementById('quiz-arena').classList.add('hidden');
-            document.getElementById('student-portal').classList.remove('hidden');
-            renderStudentPortal();
-        }
-
-        function retakeCurrentQuiz() {
-            if (activeQuiz) {
-                startQuizSession(activeQuiz.id);
-            }
-        }
-
-
-        // ================= ADMIN PORTAL LOGIC =================
-        
-        // Admin Login Digest Authenticator
-        async function handleAdminLogin(e) {
-            e.preventDefault();
-            const userInput = document.getElementById('admin-userid-input').value.trim();
-            const passInput = document.getElementById('admin-password-input').value;
-
-            const userHash = await sha256(userInput);
-            const passHash = await sha256(passInput);
-
-            if (userHash === ADMIN_USER_HASH && passHash === ADMIN_PASS_HASH) {
-                isAdminAuthenticated = true;
-                sessionStorage.setItem('ne_admin_session', 'true');
-                document.getElementById('admin-auth-modal').classList.add('hidden');
-                document.getElementById('admin-userid-input').value = '';
-                document.getElementById('admin-password-input').value = '';
-                showToast('Successfully Authenticated as Admin', 'success');
-                switchPortal('admin');
-            } else {
-                playSound('incorrect');
-                showToast('Invalid Administrator Credentials', 'error');
-            }
-        }
-
-        function cancelAdminAuth() {
-            playSound('click');
-            document.getElementById('admin-auth-modal').classList.add('hidden');
-        }
-
-        function logoutAdmin() {
-            playSound('click');
-            isAdminAuthenticated = false;
-            sessionStorage.removeItem('ne_admin_session');
-            document.getElementById('admin-logout-btn').classList.add('hidden');
-            showToast('Logged out from Admin Panel', 'info');
-            switchPortal('student');
-        }
-
-        function switchAdminTab(tab) {
-            playSound('click');
-            const pdfSection = document.getElementById('admin-pdf-section');
-            const quizSection = document.getElementById('admin-quiz-section');
-            const pdfBtn = document.getElementById('admin-tab-pdf-btn');
-            const quizBtn = document.getElementById('admin-tab-quiz-btn');
-
-            if (tab === 'pdf') {
-                pdfSection.classList.remove('hidden');
-                quizSection.classList.add('hidden');
-                pdfBtn.className = "px-4 py-2 rounded-lg bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm";
-                quizBtn.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900";
-            } else {
-                pdfSection.classList.add('hidden');
-                quizSection.classList.remove('hidden');
-                quizBtn.className = "px-4 py-2 rounded-lg bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm";
-                pdfBtn.className = "px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900";
-            }
-        }
-
-        // Admin Submit: Upload PDF
-        function handlePdfUploadSubmit(e) {
-            e.preventDefault();
-            const title = document.getElementById('pdf-title').value;
-            const classCat = document.getElementById('pdf-class').value;
-            const subCat = document.getElementById('pdf-subcat').value;
-            const subject = document.getElementById('pdf-subject').value;
-            const desc = document.getElementById('pdf-desc').value;
-
-            const newPdf = {
-                id: `pdf-${Date.now()}`,
-                title: title,
-                classCat: classCat,
-                subCat: subCat,
-                subject: subject,
-                date: new Date().toISOString().split('T')[0],
-                downloads: 0,
-                description: desc || 'Official curriculum question paper uploaded by administrator.'
-            };
-
-            pdfList.unshift(newPdf);
-            saveStorage();
-            showToast('PDF Document Uploaded & Published Successfully!', 'success');
-            e.target.reset();
-        }
-
-        // Dynamic Admin Quiz Questions Builder
-        let builderQuestions = [
-            { question: '', options: ['', '', '', ''], correctIndex: 0, explanation: '' }
-        ];
-
-        function renderAdminQuestionsBuilder() {
-            const container = document.getElementById('quiz-builder-questions-list');
-            container.innerHTML = builderQuestions.map((q, qIdx) => `
-                <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-500 uppercase">Question #${qIdx + 1}</span>
-                        ${builderQuestions.length > 1 ? `<button type="button" onclick="removeQuestionFromBuilder(${qIdx})" class="text-xs text-rose-500 hover:underline"><i class="fa-solid fa-trash mr-1"></i>Remove</button>` : ''}
+          });
+          container.querySelectorAll('[data-download-pyq]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const item = state.pyqs.find((p) => p.id === btn.dataset.downloadPyq);
+              if (item) downloadDocPdf(item, 'Previous Year Question (PYQ)');
+            });
+          });
+        } else {
+          const list = state.qaPdfs.filter(qFilter);
+          if (list.length === 0) {
+            container.innerHTML = emptyStateHtml('No published Q&A PDFs match your filter.', 'Admin can publish Q&A PDFs from the Admin Panel.');
+            return;
+          }
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${list
+                .map(
+                  (item) => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(item.category)}</span>
+                      <span class="text-xs font-medium text-slate-500">Q&amp;A PDF</span>
                     </div>
+                    <h3 class="text-base font-bold text-slate-900 leading-snug">${esc(item.title)}</h3>
+                    <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${esc(item.fileName || 'Questions & Answers Document')}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-preview-qa="${esc(item.id)}"
+                      class="flex-1 py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                      <span>Preview</span>
+                    </button>
+                    <button type="button" data-download-qa="${esc(item.id)}"
+                      class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                      <i data-lucide="download" class="w-4 h-4"></i>
+                      <span>PDF</span>
+                    </button>
+                  </div>
+                </article>`
+                )
+                .join('')}
+            </div>`;
+          container.querySelectorAll('[data-preview-qa]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const item = state.qaPdfs.find((d) => d.id === btn.dataset.previewQa);
+              if (item) previewDocItem(item, 'Q&A PDF');
+            });
+          });
+          container.querySelectorAll('[data-download-qa]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const item = state.qaPdfs.find((d) => d.id === btn.dataset.downloadQa);
+              if (item) downloadDocPdf(item, 'Q&A PDF');
+            });
+          });
+        }
+      }
 
-                    <div>
-                        <input type="text" required value="${q.question}" oninput="builderQuestions[${qIdx}].question = this.value" placeholder="Enter question prompt..." 
-                            class="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                    </div>
+      function emptyStateHtml(title, subtitle) {
+        return `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">${esc(title)}</h3>
+            <p class="text-sm text-slate-500 mt-1">${esc(subtitle)}</p>
+          </div>`;
+      }
 
-                    <!-- Options Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        ${[0, 1, 2, 3].map(optIdx => `
-                            <div class="flex items-center gap-2">
-                                <input type="radio" name="builder-correct-${qIdx}" ${q.correctIndex === optIdx ? 'checked' : ''} onchange="builderQuestions[${qIdx}].correctIndex = ${optIdx}" title="Mark as correct answer">
-                                <input type="text" required value="${q.options[optIdx] || ''}" oninput="builderQuestions[${qIdx}].options[${optIdx}] = this.value" placeholder="Option ${String.fromCharCode(65 + optIdx)}" 
-                                    class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
-                        `).join('')}
-                    </div>
+      function renderQuizRunner(container) {
+        const quiz = state.quizzes.find((q) => q.id === activeQuizSession.quizId);
+        if (!quiz) {
+          activeQuizSession = null;
+          renderStudentPanel();
+          return;
+        }
 
-                    <div>
-                        <input type="text" value="${q.explanation || ''}" oninput="builderQuestions[${qIdx}].explanation = this.value" placeholder="Solution explanation note for students..." 
-                            class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                    </div>
+        if (activeQuizSession.submitted) {
+          let score = 0;
+          quiz.questions.forEach((q) => {
+            if (activeQuizSession.answers[q.id] === q.correct) score++;
+          });
+          const pct = Math.round((score / quiz.questions.length) * 100);
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                <div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">${esc(quiz.category)}</span>
+                  <h3 class="text-xl font-bold text-slate-900 mt-2">${esc(quiz.title)}</h3>
                 </div>
-            `).join('');
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-5 py-3 text-center">
+                  <div class="text-2xl font-bold text-indigo-700">${score} / ${quiz.questions.length}</div>
+                  <div class="text-xs font-semibold text-indigo-600">${pct}% Score</div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                ${quiz.questions
+                  .map((q, idx) => {
+                    const userAns = activeQuizSession.answers[q.id];
+                    const isCorrect = userAns === q.correct;
+                    return `
+                    <div class="p-4 rounded-xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                      <div class="flex items-start justify-between gap-2 mb-3">
+                        <p class="font-semibold text-slate-900 text-sm sm:text-base">${idx + 1}. ${esc(q.question)}</p>
+                        <span class="px-2 py-0.5 rounded-md text-xs font-bold shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                          ${isCorrect ? 'Correct' : 'Incorrect'}
+                        </span>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        ${['A', 'B', 'C', 'D']
+                          .map((opt) => {
+                            let cls = 'bg-white border-slate-200 text-slate-700';
+                            if (opt === q.correct) cls = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-semibold';
+                            else if (opt === userAns && userAns !== q.correct) cls = 'bg-rose-100 border-rose-400 text-rose-900';
+                            return `<div class="px-3 py-2 rounded-lg border ${cls}"><strong>${opt})</strong> ${esc(q.options[opt])}</div>`;
+                          })
+                          .join('')}
+                      </div>
+                    </div>`;
+                  })
+                  .join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button id="quiz-retake-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+                  Retake Quiz
+                </button>
+                <button id="quiz-exit-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                  Back to Quizzes
+                </button>
+              </div>
+            </div>`;
+            document.getElementById('quiz-retake-btn').addEventListener('click', () => {
+            activeQuizSession = { quizId: quiz.id, currentIndex: 0, answers: {}, submitted: false };
+            renderStudentPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+          document.getElementById('quiz-exit-btn').addEventListener('click', () => {
+            activeQuizSession = null;
+            renderStudentPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+          return;
         }
 
-        function addQuestionToBuilder() {
-            playSound('click');
-            builderQuestions.push({ question: '', options: ['', '', '', ''], correctIndex: 0, explanation: '' });
-            renderAdminQuestionsBuilder();
+        const q = quiz.questions[activeQuizSession.currentIndex];
+        const selected = activeQuizSession.answers[q.id];
+        const total = quiz.questions.length;
+        const progressPct = Math.round(((activeQuizSession.currentIndex + 1) / total) * 100);
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">${esc(quiz.category)}</span>
+                <h3 class="text-lg font-bold text-slate-900">${esc(quiz.title)}</h3>
+              </div>
+              <button id="quiz-quit-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200">
+                Exit Quiz
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5">
+                <span>Question ${activeQuizSession.currentIndex + 1} of ${total}</span>
+                <span>${progressPct}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 transition-all" style="width: ${progressPct}%"></div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <p class="text-base sm:text-lg font-semibold text-slate-900 mb-4">${esc(q.question)}</p>
+              <div class="space-y-2.5">
+                ${['A', 'B', 'C', 'D']
+                  .map(
+                    (opt) => `
+                  <button type="button" data-choose-opt="${opt}"
+                    class="w-full text-left px-4 py-3 rounded-xl border text-sm sm:text-base transition flex items-center gap-3 ${
+                      selected === opt
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold ring-2 ring-indigo-200'
+                        : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50 text-slate-800'
+                    }">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                      selected === opt ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'
+                    }">${opt}</span>
+                    <span>${esc(q.options[opt])}</span>
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+              <button id="quiz-prev-btn" type="button" ${activeQuizSession.currentIndex === 0 ? 'disabled' : ''}
+                class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+                Previous
+              </button>
+              ${
+                activeQuizSession.currentIndex < total - 1
+                  ? `<button id="quiz-next-btn" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Next</button>`
+                  : `<button id="quiz-submit-btn" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Submit Quiz</button>`
+              }
+            </div>
+          </div>`;
+
+        document.getElementById('quiz-quit-btn').addEventListener('click', () => {
+          activeQuizSession = null;
+          renderStudentPanel();
+          if (window.lucide) lucide.createIcons();
+        });
+        container.querySelectorAll('[data-choose-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeQuizSession.answers[q.id] = btn.dataset.chooseOpt;
+            renderQuizRunner(container);
+          });
+        });
+        document.getElementById('quiz-prev-btn').addEventListener('click', () => {
+          if (activeQuizSession.currentIndex > 0) {
+            activeQuizSession.currentIndex--;
+            renderQuizRunner(container);
+          }
+        });
+        const nextBtn = document.getElementById('quiz-next-btn');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            activeQuizSession.currentIndex++;
+            renderQuizRunner(container);
+          });
+        }
+        const submitBtn = document.getElementById('quiz-submit-btn');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => {
+            activeQuizSession.submitted = true;
+            renderQuizRunner(container);
+          });
+        }
+      }
+
+      // ==================== ADMIN PANEL ====================
+      function renderAdminPanel() {
+        const loginView = document.getElementById('admin-login-view');
+        const authView = document.getElementById('admin-authenticated-view');
+        if (!adminAuthenticated) {
+          loginView.classList.remove('hidden');
+          authView.classList.add('hidden');
+          return;
+        }
+        loginView.classList.add('hidden');
+        authView.classList.remove('hidden');
+
+        document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+          const active = btn.dataset.adminTab === state.adminTab;
+          btn.className = active
+            ? 'admin-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs'
+            : 'admin-tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+        });
+
+          const container = document.getElementById('admin-content');
+        if (state.adminTab === 'quizzes') {
+          renderAdminQuizzesAndCategories(container);
+        } else if (state.adminTab === 'pyq') {
+          renderAdminDocManager(container, 'pyq');
+        } else {
+          renderAdminDocManager(container, 'qapdf');
+        }
+      }
+
+      function renderAdminQuizzesAndCategories(container) {
+        if (!state.categories.includes(adminQuizDraft.category)) {
+          adminQuizDraft.category = state.categories[0] || '';
         }
 
-        function removeQuestionFromBuilder(idx) {
-            playSound('click');
-            if (builderQuestions.length > 1) {
-                builderQuestions.splice(idx, 1);
-                renderAdminQuestionsBuilder();
+        const catOptionsHtml = state.categories
+          .map(
+            (c) =>
+              `<option value="${esc(c)}" ${adminQuizDraft.category === c ? 'selected' : ''}>${esc(c)}</option>`
+          )
+          .join('');
+        const isCustomTitle = adminQuizDraft.title !== '' && !state.quizTitles.includes(adminQuizDraft.title);
+        const titleSelectValue = isCustomTitle ? '__CUSTOM__' : (adminQuizDraft.title || (state.quizTitles[0] || '__CUSTOM__'));
+        if (!adminQuizDraft.title && state.quizTitles.length > 0 && !isCustomTitle) {
+          adminQuizDraft.title = state.quizTitles[0];
+        }
+        const quizTitleOptionsHtml = state.quizTitles
+          .map(
+            (t) =>
+              `<option value="${esc(t)}" ${titleSelectValue === t ? 'selected' : ''}>${esc(t)}</option>`
+          )
+          .join('') + `<option value="__CUSTOM__" ${titleSelectValue === '__CUSTOM__' ? 'selected' : ''}>+ Custom Title...</option>`;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Column: Category Editor + Quiz & Question Builder -->
+            <div class="lg:col-span-5 space-y-6">
+              <!-- Category Select Options Manager -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <i data-lucide="tags" class="w-4 h-4 text-indigo-600"></i>
+                      Category Select Options
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Add or edit category options for Quizzes &amp; Student filters.</p>
+                  </div>
+                </div>
+
+                <form id="add-category-form" class="flex gap-2">
+                  <input id="new-category-input" type="text" placeholder="Add new category (e.g. Geography)"
+                    class="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shrink-0">
+                    Add Option
+                  </button>
+                </form>
+
+                <ul class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                  ${state.categories
+                    .map((cat, idx) => {
+                      if (editingCategoryIndex === idx) {
+                        return `
+                        <li class="p-2.5 bg-indigo-50/60 flex items-center gap-2">
+                          <input id="edit-cat-input-${idx}" type="text" value="${esc(cat)}"
+                            class="flex-1 px-2.5 py-1.5 text-sm border border-indigo-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                          <button type="button" data-save-cat="${idx}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Save</button>
+                          <button type="button" id="cancel-edit-cat" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-300">Cancel</button>
+                        </li>`;
+                      }
+                      return `
+                      <li class="px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+                        <span class="text-sm font-medium text-slate-800">${esc(cat)}</span>
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-edit-cat="${idx}" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition">Edit</button>
+                          <button type="button" data-del-cat="${idx}" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Delete</button>
+                        </div>
+                      </li>`;
+                    })
+                    .join('')}
+                </ul>
+              </div>
+
+              <!-- Quiz Title Select Options Manager -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="type" class="w-4 h-4 text-indigo-600"></i>
+                    Quiz Title Select Options
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Add or edit preset quiz title options in the Quiz dropdown.</p>
+                </div>
+
+                <form id="add-quiz-title-form" class="flex gap-2">
+                  <input id="new-quiz-title-input" type="text" placeholder="Add new quiz title option..."
+                    class="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shrink-0">
+                    Add Option
+                  </button>
+                </form>
+
+                <ul class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+                  ${state.quizTitles
+                    .map((qt, idx) => {
+                      if (editingQuizTitleIndex === idx) {
+                        return `
+                        <li class="p-2.5 bg-indigo-50/60 flex items-center gap-2">
+                          <input id="edit-qt-input-${idx}" type="text" value="${esc(qt)}"
+                            class="flex-1 px-2.5 py-1.5 text-sm border border-indigo-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                          <button type="button" data-save-qt="${idx}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Save</button>
+                          <button type="button" id="cancel-edit-qt" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-300">Cancel</button>
+                        </li>`;
+                      }
+                      return `
+                            <li class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+                        <span class="text-xs sm:text-sm font-medium text-slate-800 truncate">${esc(qt)}</span>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" data-edit-qt="${idx}" class="px-2 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition">Edit</button>
+                          <button type="button" data-del-qt="${idx}" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Delete</button>
+                        </div>
+                      </li>`;
+                    })
+                    .join('')}
+                </ul>
+              </div>
+
+              <!-- Quiz & Question Builder -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i>
+                    ${editingQuizId ? 'Edit Quiz' : 'Create Quiz'}
+                  </h3>
+                  ${
+                    editingQuizId
+                      ? `<button id="cancel-quiz-edit" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel Edit</button>`
+                      : ''
+                  }
+                </div>
+
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Quiz Title (Select Option)</label>
+                    <select id="quiz-title-select"
+                      class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      ${quizTitleOptionsHtml}
+                    </select>
+                    <input id="quiz-title-input" type="text" value="${esc(adminQuizDraft.title)}" placeholder="Enter custom quiz title..."
+                      class="${titleSelectValue === '__CUSTOM__' ? '' : 'hidden '}mt-2 w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                      <select id="quiz-category-select"
+                        class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        ${catOptionsHtml}
+                      </select>
+                    </div>
+                    <div class="flex items-end">
+                      <label class="w-full flex items-center justify-between px-3 py-2 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50">
+                        <span class="text-xs font-semibold text-slate-700">Publish to Student Panel</span>
+                        <input id="quiz-publish-check" type="checkbox" ${adminQuizDraft.published ? 'checked' : ''} class="w-4 h-4 accent-indigo-600" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Question Editor Box -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    ${editingQuestionId ? 'Edit Question' : 'Add Question (Options A–D)'}
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Question:</label>
+                    <textarea id="q-text-input" rows="2" placeholder="Enter question text..."
+                      class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Option A)</label>
+                      <input id="q-opt-a" type="text" placeholder="Option A" class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Option B)</label>
+                      <input id="q-opt-b" type="text" placeholder="Option B" class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Option C)</label>
+                      <input id="q-opt-c" type="text" placeholder="Option C" class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Option D)</label>
+                      <input id="q-opt-d" type="text" placeholder="Option D" class="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-3 pt-1">
+                    <div class="flex items-center gap-2">
+                      <label class="text-xs font-semibold text-slate-700">Correct:</label>
+                      <select id="q-correct-select" class="px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg bg-white font-semibold">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                      </select>
+                    </div>
+                    <button id="add-question-btn" type="button"
+                      class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+                      ${editingQuestionId ? 'Update Question' : '+ Add Question'}
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Draft Questions List -->
+                <div class="space-y-2">
+                  <div class="text-xs font-semibold text-slate-600">Questions in this Quiz (${adminQuizDraft.questions.length})</div>
+                  ${
+                    adminQuizDraft.questions.length === 0
+                      ? `<p class="text-xs text-slate-400 italic">No questions added yet. Add at least one question above.</p>`
+                      : `<ul class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                          ${adminQuizDraft.questions
+                            .map(
+                              (q, i) => `
+                            <li class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2 text-xs">
+                              <div class="min-w-0">
+                                <p class="font-semibold text-slate-800 truncate">${i + 1}. ${esc(q.question)}</p>
+                                <p class="text-slate-500 mt-0.5">Correct: <span class="font-bold text-emerald-700">${q.correct}</span> (${esc(q.options[q.correct])})</p>
+                              </div>
+                              <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-edit-draft-q="${esc(q.id)}" class="px-2 py-1 rounded text-indigo-600 hover:bg-indigo-50 font-semibold">Edit</button>
+                                <button type="button" data-del-draft-q="${esc(q.id)}" class="px-2 py-1 rounded text-rose-600 hover:bg-rose-50 font-semibold">Remove</button>
+                              </div>
+                            </li>`
+                            )
+                            .join('')}
+                        </ul>`
+                  }
+                </div>
+
+                <button id="save-quiz-btn" type="button"
+                  class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                  ${editingQuizId ? 'Save Quiz Changes' : 'Save & Publish Quiz'}
+                </button>
+              </div>
+            </div>
+            <!-- Right Column: Published & Draft Quizzes Table -->
+            <div class="lg:col-span-7">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">All Quizzes (${state.quizzes.length})</h3>
+                    <p class="text-xs text-slate-500">Toggle Published / Draft to control what students see.</p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  ${state.quizzes
+                    .map(
+                      (quiz) => `
+                    <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${esc(quiz.category)}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                            quiz.published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                          }">${quiz.published ? 'Published' : 'Draft'}</span>
+                          <span class="text-xs text-slate-500">${quiz.questions.length} Qs</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm sm:text-base truncate">${esc(quiz.title)}</h4>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" data-toggle-quiz="${esc(quiz.id)}"
+                          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                            quiz.published
+                              ? 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200'
+                              : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                          }">
+                          ${quiz.published ? 'Unpublish' : 'Publish'}
+                        </button>
+                        <button type="button" data-edit-quiz="${esc(quiz.id)}"
+                          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                          Edit
+                        </button>
+                        <button type="button" data-del-quiz="${esc(quiz.id)}"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                          Delete
+                        </button>
+                      </div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        // Bind Category Events
+        document.getElementById('add-category-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('new-category-input');
+          const val = input.value.trim();
+          if (!val) return showToast('Enter a category name.', 'error');
+          if (state.categories.some((c) => c.toLowerCase() === val.toLowerCase())) {
+            return showToast('Category already exists.', 'error');
+          }
+          state.categories.push(val);
+          adminQuizDraft.category = val;
+          saveState();
+          renderAll();
+          showToast(`Added category "${val}"`);
+        });
+
+        container.querySelectorAll('[data-edit-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            editingCategoryIndex = Number(btn.dataset.editCat);
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        const cancelCatBtn = document.getElementById('cancel-edit-cat');
+        if (cancelCatBtn) {
+          cancelCatBtn.addEventListener('click', () => {
+            editingCategoryIndex = null;
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        }
+
+        container.querySelectorAll('[data-save-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.saveCat);
+            const oldName = state.categories[idx];
+            const newName = document.getElementById(`edit-cat-input-${idx}`).value.trim();
+            if (!newName) return showToast('Category name cannot be empty.', 'error');
+            if (state.categories.some((c, i) => i !== idx && c.toLowerCase() === newName.toLowerCase())) {
+              return showToast('Another category already has that name.', 'error');
             }
+            state.categories[idx] = newName;
+            // Cascade rename across quizzes, pyqs, qaPdfs, and draft
+            state.quizzes.forEach((q) => { if (q.category === oldName) q.category = newName; });
+            state.pyqs.forEach((p) => { if (p.category === oldName) p.category = newName; });
+            state.qaPdfs.forEach((d) => { if (d.category === oldName) d.category = newName; });
+            if (adminQuizDraft.category === oldName) adminQuizDraft.category = newName;
+            editingCategoryIndex = null;
+            saveState();
+            renderAll();
+            showToast(`Renamed "${oldName}" to "${newName}"`);
+          });
+        });
+
+        container.querySelectorAll('[data-del-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delCat);
+            const catName = state.categories[idx];
+            if (state.categories.length <= 1) {
+              return showToast('At least one category must remain.', 'error');
+            }
+            confirmAction('Delete Category', `Delete "${catName}" from select options?`, () => {
+              state.categories.splice(idx, 1);
+              saveState();
+              renderAll();
+              showToast(`Deleted category "${catName}"`, 'info');
+            });
+          });
+        });
+
+        // Bind Quiz Title Select Options Manager
+        document.getElementById('add-quiz-title-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('new-quiz-title-input');
+          const val = input.value.trim();
+          if (!val) return showToast('Enter a quiz title option.', 'error');
+          if (state.quizTitles.some((t) => t.toLowerCase() === val.toLowerCase())) {
+            return showToast('Quiz title option already exists.', 'error');
+          }
+          state.quizTitles.push(val);
+          adminQuizDraft.title = val;
+          saveState();
+          renderAll();
+          showToast(`Added quiz title "${val}"`);
+        });
+
+        container.querySelectorAll('[data-edit-qt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            editingQuizTitleIndex = Number(btn.dataset.editQt);
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        const cancelQtBtn = document.getElementById('cancel-edit-qt');
+        if (cancelQtBtn) {
+          cancelQtBtn.addEventListener('click', () => {
+            editingQuizTitleIndex = null;
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
         }
 
-        function handleQuizCreateSubmit(e) {
-            e.preventDefault();
-            const title = document.getElementById('builder-quiz-title').value;
-            const timeLimit = parseInt(document.getElementById('builder-quiz-time').value);
-            const classCat = document.getElementById('builder-quiz-class').value;
-            const subCat = document.getElementById('builder-quiz-subcat').value;
+        container.querySelectorAll('[data-save-qt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.saveQt);
+            const oldTitle = state.quizTitles[idx];
+            const newTitle = document.getElementById(`edit-qt-input-${idx}`).value.trim();
+            if (!newTitle) return showToast('Quiz title cannot be empty.', 'error');
+            if (state.quizTitles.some((t, i) => i !== idx && t.toLowerCase() === newTitle.toLowerCase())) {
+              return showToast('Another quiz title option already has that name.', 'error');
+            }
+            state.quizTitles[idx] = newTitle;
+            state.quizzes.forEach((q) => { if (q.title === oldTitle) q.title = newTitle; });
+            if (adminQuizDraft.title === oldTitle) adminQuizDraft.title = newTitle;
+            editingQuizTitleIndex = null;
+            saveState();
+            renderAll();
+            showToast(`Renamed quiz title to "${newTitle}"`);
+          });
+        });
 
-            const newQuiz = {
-                id: `quiz-${Date.now()}`,
-                title: title,
-                classCat: classCat,
-                subCat: subCat,
-                timeLimit: timeLimit,
-                questions: JSON.parse(JSON.stringify(builderQuestions))
+                container.querySelectorAll('[data-del-qt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delQt);
+            const qtName = state.quizTitles[idx];
+            if (state.quizTitles.length <= 1) {
+              return showToast('At least one quiz title option must remain.', 'error');
+            }
+            confirmAction('Delete Quiz Title Option', `Delete "${qtName}" from select options?`, () => {
+              state.quizTitles.splice(idx, 1);
+              if (adminQuizDraft.title === qtName) {
+                adminQuizDraft.title = state.quizTitles[0] || '';
+              }
+              saveState();
+              renderAll();
+              showToast(`Deleted quiz title "${qtName}"`, 'info');
+            });
+          });
+        });
+
+        // Sync draft inputs
+        document.getElementById('quiz-title-select').addEventListener('change', (e) => {
+          const customInput = document.getElementById('quiz-title-input');
+          if (e.target.value === '__CUSTOM__') {
+            customInput.classList.remove('hidden');
+            customInput.value = '';
+            adminQuizDraft.title = '';
+            customInput.focus();
+          } else {
+            customInput.classList.add('hidden');
+            adminQuizDraft.title = e.target.value;
+          }
+        });
+        document.getElementById('quiz-title-input').addEventListener('input', (e) => {
+          adminQuizDraft.title = e.target.value;
+        });
+        document.getElementById('quiz-category-select').addEventListener('change', (e) => {
+          adminQuizDraft.category = e.target.value;
+        });
+        document.getElementById('quiz-publish-check').addEventListener('change', (e) => {
+          adminQuizDraft.published = e.target.checked;
+        });
+
+        if (editingQuestionId) {
+          const eq = adminQuizDraft.questions.find((q) => q.id === editingQuestionId);
+          if (eq) {
+            document.getElementById('q-text-input').value = eq.question;
+            document.getElementById('q-opt-a').value = eq.options.A;
+            document.getElementById('q-opt-b').value = eq.options.B;
+            document.getElementById('q-opt-c').value = eq.options.C;
+            document.getElementById('q-opt-d').value = eq.options.D;
+            document.getElementById('q-correct-select').value = eq.correct;
+          }
+        }
+
+        document.getElementById('add-question-btn').addEventListener('click', () => {
+          const question = document.getElementById('q-text-input').value.trim();
+          const A = document.getElementById('q-opt-a').value.trim();
+          const B = document.getElementById('q-opt-b').value.trim();
+          const C = document.getElementById('q-opt-c').value.trim();
+          const D = document.getElementById('q-opt-d').value.trim();
+          const correct = document.getElementById('q-correct-select').value;
+
+          if (!question || !A || !B || !C || !D) {
+            return showToast('Please fill the question and all 4 options (A–D).', 'error');
+          }
+          if (editingQuestionId) {
+            const target = adminQuizDraft.questions.find((q) => q.id === editingQuestionId);
+            if (target) {
+              target.question = question;
+              target.options = { A, B, C, D };
+              target.correct = correct;
+            }
+            editingQuestionId = null;
+            showToast('Question updated in draft.');
+          } else {
+            adminQuizDraft.questions.push({
+              id: 'q-' + Date.now(),
+              question,
+              options: { A, B, C, D },
+              correct
+            });
+            showToast('Question added to quiz.');
+          }
+          renderAdminPanel();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        container.querySelectorAll('[data-edit-draft-q]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            editingQuestionId = btn.dataset.editDraftQ;
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-del-draft-q]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            adminQuizDraft.questions = adminQuizDraft.questions.filter((q) => q.id !== btn.dataset.delDraftQ);
+            if (editingQuestionId === btn.dataset.delDraftQ) editingQuestionId = null;
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+                const cancelQuizEditBtn = document.getElementById('cancel-quiz-edit');
+        if (cancelQuizEditBtn) {
+          cancelQuizEditBtn.addEventListener('click', () => {
+            editingQuizId = null;
+            editingQuestionId = null;
+            adminQuizDraft = createEmptyQuizDraft();
+            adminQuizDraft.category = state.categories[0] || '';
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        }
+
+        document.getElementById('save-quiz-btn').addEventListener('click', () => {
+          const title = adminQuizDraft.title.trim();
+          if (!title) return showToast('Please enter a quiz title.', 'error');
+          if (adminQuizDraft.questions.length === 0) {
+            return showToast('Add at least one question before saving.', 'error');
+          }
+          if (editingQuizId) {
+            const idx = state.quizzes.findIndex((q) => q.id === editingQuizId);
+            if (idx !== -1) {
+              state.quizzes[idx] = {
+                ...state.quizzes[idx],
+                title,
+                category: adminQuizDraft.category,
+                published: adminQuizDraft.published,
+                questions: JSON.parse(JSON.stringify(adminQuizDraft.questions))
+              };
+            }
+            editingQuizId = null;
+            showToast('Quiz updated!');
+          } else {
+            state.quizzes.unshift({
+              id: 'quiz-' + Date.now(),
+              title,
+              category: adminQuizDraft.category,
+              published: adminQuizDraft.published,
+              createdAt: new Date().toISOString().slice(0, 10),
+              questions: JSON.parse(JSON.stringify(adminQuizDraft.questions))
+            });
+            showToast(adminQuizDraft.published ? 'Quiz published to Student Panel!' : 'Quiz saved as draft.');
+          }
+          editingQuestionId = null;
+          adminQuizDraft = createEmptyQuizDraft();
+          adminQuizDraft.category = state.categories[0] || '';
+          saveState();
+          renderAll();
+        });
+
+        // Quiz list actions
+        container.querySelectorAll('[data-toggle-quiz]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const quiz = state.quizzes.find((q) => q.id === btn.dataset.toggleQuiz);
+            if (!quiz) return;
+            quiz.published = !quiz.published;
+            saveState();
+            renderAll();
+            showToast(quiz.published ? 'Quiz published to Student Panel' : 'Quiz moved to Draft', 'info');
+          });
+        });
+
+        container.querySelectorAll('[data-edit-quiz]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const quiz = state.quizzes.find((q) => q.id === btn.dataset.editQuiz);
+            if (!quiz) return;
+            editingQuizId = quiz.id;
+            editingQuestionId = null;
+            adminQuizDraft = {
+              title: quiz.title,
+              category: quiz.category,
+              published: quiz.published,
+              questions: JSON.parse(JSON.stringify(quiz.questions))
             };
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
 
-            quizList.unshift(newQuiz);
-            saveStorage();
-            showToast('Live Quiz Created & Published Successfully!', 'success');
+        container.querySelectorAll('[data-del-quiz]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const quiz = state.quizzes.find((q) => q.id === btn.dataset.delQuiz);
+            if (!quiz) return;
+            confirmAction('Delete Quiz', `Delete "${quiz.title}"?`, () => {
+              state.quizzes = state.quizzes.filter((q) => q.id !== quiz.id);
+              saveState();
+              renderAll();
+              showToast('Quiz deleted.', 'info');
+            });
+          });
+        });
+      }
 
-            // Reset Form
-            e.target.reset();
-            builderQuestions = [{ question: '', options: ['', '', '', ''], correctIndex: 0, explanation: '' }];
-            renderAdminQuestionsBuilder();
+      // ==================== ADMIN PYQ & Q&A PDF MANAGER ====================
+      function renderAdminDocManager(container, mode) {
+        const isPyq = mode === 'pyq';
+        const items = isPyq ? state.pyqs : state.qaPdfs;
+        const editId = isPyq ? editingPyqId : editingQaId;
+        const editingItem = editId ? items.find((x) => x.id === editId) : null;
+        const label = isPyq ? 'PYQ' : 'Q&A PDF';
+
+        const catOptions = state.categories
+          .map(
+            (c) =>
+              `<option value="${esc(c)}" ${editingItem && editingItem.category === c ? 'selected' : ''}>${esc(c)}</option>`
+          )
+          .join('');
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5">
+              <form id="doc-form" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-slate-900">${editingItem ? `Edit ${label}` : `Publish New ${label}`}</h3>
+                  ${
+                    editingItem
+                      ? `<button id="cancel-doc-edit" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel</button>`
+                      : ''
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Title</label>
+                  <input id="doc-title" type="text" required value="${esc(editingItem ? editingItem.title : '')}"
+                    placeholder="${isPyq ? 'e.g. Social Science Board Paper' : 'e.g. Social Science Chapter 2 Q&A'}"
+                    class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                    <select id="doc-category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                      ${catOptions}
+                    </select>
+                  </div>
+                  ${
+                    isPyq
+                      ? `<div>
+                           <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Year</label>
+                           <input id="doc-year" type="text" value="${esc(editingItem ? editingItem.year || '2025' : '2025')}" placeholder="2025"
+                             class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+                         </div>`
+                      : `<div class="flex items-end">
+                           <label class="w-full flex items-center justify-between px-3 py-2 border border-slate-200 rounded-xl cursor-pointer">
+                             <span class="text-xs font-semibold text-slate-700">Publish Now</span>
+                             <input id="doc-published" type="checkbox" ${!editingItem || editingItem.published ? 'checked' : ''} class="w-4 h-4 accent-indigo-600" />
+                           </label>
+                         </div>`
+                  }
+                </div>
+
+                ${
+                  isPyq
+                    ? `<label class="flex items-center justify-between px-3 py-2 border border-slate-200 rounded-xl cursor-pointer">
+                         <span class="text-xs font-semibold text-slate-700">Publish to Student Panel</span>
+                         <input id="doc-published" type="checkbox" ${!editingItem || editingItem.published ? 'checked' : ''} class="w-4 h-4 accent-indigo-600" />
+                       </label>`
+                    : ''
+                }
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Upload PDF File (Optional)</label>
+                  <input id="doc-file" type="file" accept="application/pdf,.pdf"
+                    class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                  <p class="text-[11px] text-slate-400 mt-1">If no PDF is uploaded, a downloadable PDF is auto-generated from the text below.</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">${isPyq ? 'Questions / Paper Content' : 'Q&A Content'}</label>
+                  <textarea id="doc-content" rows="5" placeholder="Enter questions, answers, or study notes..."
+                    class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">${esc(editingItem ? editingItem.content : '')}</textarea>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                  ${editingItem ? `Update ${label}` : `Save ${label}`}
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">All ${label}s (${items.length})</h3>
+                  <p class="text-xs text-slate-500">Toggle Publish / Unpublish to control Student Panel visibility.</p>
+                </div>
+                <div class="space-y-3">
+                  ${items
+                    .map(
+                      (item) => `
+                    <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${esc(item.category)}</span>
+                          ${item.year ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800">${esc(item.year)}</span>` : ''}
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                            item.published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                          }">${item.published ? 'Published' : 'Draft'}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm sm:text-base truncate">${esc(item.title)}</h4>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" data-toggle-doc="${esc(item.id)}"
+                          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                            item.published
+                              ? 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200'
+                              : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                          }">
+                          ${item.published ? 'Unpublish' : 'Publish'}
+                        </button>
+                        <button type="button" data-edit-doc="${esc(item.id)}"
+                          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+                          Edit
+                        </button>
+                        <button type="button" data-del-doc="${esc(item.id)}"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">
+                          Delete
+                        </button>
+                      </div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        const cancelBtn = document.getElementById('cancel-doc-edit');
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', () => {
+            if (isPyq) editingPyqId = null;
+            else editingQaId = null;
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
         }
 
+                  document.getElementById('doc-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('doc-title').value.trim();
+          const category = document.getElementById('doc-category').value;
+          const published = document.getElementById('doc-published').checked;
+          const content = document.getElementById('doc-content').value.trim();
+          const year = isPyq ? document.getElementById('doc-year').value.trim() : null;
+          const fileInput = document.getElementById('doc-file');
+          const file = fileInput.files && fileInput.files[0];
 
-        // Global Toast Notification Helper
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            let bgClass = 'bg-slate-900 text-white';
-            if (type === 'success') bgClass = 'bg-emerald-600 text-white';
-            if (type === 'error') bgClass = 'bg-rose-600 text-white';
-
-            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 flex items-center gap-2`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${message}`;
-
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            }, 10);
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        // Dark Mode Controller
-        function toggleDarkMode() {
-            playSound('click');
-            document.documentElement.classList.toggle('dark');
-            const isDark = document.documentElement.classList.contains('dark');
-            localStorage.setItem('ne_theme', isDark ? 'dark' : 'light');
-            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
-        }
-
-        // Initialize Theme & View
-        (function initApp() {
-            const savedTheme = localStorage.getItem('ne_theme');
-            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-sm';
+          const commitSave = (fileDataUrl, fileName) => {
+            if (editingItem) {
+              editingItem.title = title;
+              editingItem.category = category;
+              editingItem.published = published;
+              editingItem.content = content;
+              if (isPyq) editingItem.year = year;
+              if (fileDataUrl) {
+                editingItem.fileDataUrl = fileDataUrl;
+                editingItem.fileName = fileName;
+              }
+              if (isPyq) editingPyqId = null;
+              else editingQaId = null;
+              showToast(`${label} updated!`);
+            } else {
+              const newItem = {
+                id: `${mode}-${Date.now()}`,
+                title,
+                category,
+                published,
+                content,
+                fileName: fileName || `${title.replace(/\s+/g, '_')}.pdf`,
+                fileDataUrl: fileDataUrl || null
+              };
+              if (isPyq) newItem.year = year;
+              items.unshift(newItem);
+              showToast(published ? `${label} published to Student Panel!` : `${label} saved as draft.`);
             }
-            renderClassChips();
-            renderStudentPortal();
-        })();
-    </script>
+            saveState();
+            renderAll();
+          };
+
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = () => commitSave(reader.result, file.name);
+            reader.readAsDataURL(file);
+          } else {
+            commitSave(null, null);
+          }
+        });
+
+        container.querySelectorAll('[data-toggle-doc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = items.find((x) => x.id === btn.dataset.toggleDoc);
+            if (!item) return;
+            item.published = !item.published;
+            saveState();
+            renderAll();
+            showToast(item.published ? `${label} published` : `${label} moved to Draft`, 'info');
+          });
+        });
+
+        container.querySelectorAll('[data-edit-doc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (isPyq) editingPyqId = btn.dataset.editDoc;
+            else editingQaId = btn.dataset.editDoc;
+            renderAdminPanel();
+            if (window.lucide) lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-del-doc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = items.find((x) => x.id === btn.dataset.delDoc);
+            if (!item) return;
+            confirmAction(`Delete ${label}`, `Delete "${item.title}"?`, () => {
+              const idx = items.findIndex((x) => x.id === item.id);
+              if (idx !== -1) items.splice(idx, 1);
+              saveState();
+              renderAll();
+              showToast(`${label} deleted.`, 'info');
+            });
+          });
+        });
+      }
+
+      // ==================== GLOBAL EVENT LISTENERS ====================
+      document.getElementById('btn-role-student').addEventListener('click', () => {
+        state.role = 'student';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-role-admin').addEventListener('click', () => {
+        state.role = 'admin';
+        activeQuizSession = null;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        confirmAction('Reset Demo Data', 'Restore all sample quizzes, categories, PYQs, and Q&A PDFs?', () => {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          activeQuizSession = null;
+          editingCategoryIndex = null;
+          editingQuizId = null;
+          editingQuestionId = null;
+          editingPyqId = null;
+          editingQaId = null;
+          adminQuizDraft = createEmptyQuizDraft();
+          adminQuizDraft.category = state.categories[0] || '';
+          saveState();
+          renderAll();
+          showToast('Demo data restored.', 'info');
+        });
+      });
+
+      document.querySelectorAll('.student-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.studentTab = btn.dataset.studentTab;
+          activeQuizSession = null;
+          saveState();
+          renderStudentPanel();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.adminTab = btn.dataset.adminTab;
+          saveState();
+          renderAdminPanel();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      document.getElementById('student-category-filter').addEventListener('change', (e) => {
+        state.studentFilterCategory = e.target.value;
+        activeQuizSession = null;
+        saveState();
+        renderStudentPanel();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('student-search').addEventListener('input', (e) => {
+        state.studentSearch = e.target.value;
+        activeQuizSession = null;
+        renderStudentPanel();
+        if (window.lucide) lucide.createIcons();
+      });
+
+                               // Admin Login / Logout Events
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const uid = document.getElementById('admin-login-id').value.trim();
+        const pw = document.getElementById('admin-login-pw').value;
+        const errBox = document.getElementById('admin-login-error');
+        if (uid === ADMIN_USER_ID && pw === ADMIN_PASSWORD) {
+          adminAuthenticated = true;
+          try { sessionStorage.setItem(ADMIN_AUTH_KEY, '1'); } catch (err) {}
+          errBox.classList.add('hidden');
+          document.getElementById('admin-login-pw').value = '';
+          renderAll();
+          showToast('Signed in to Admin Panel');
+        } else {
+          errBox.classList.remove('hidden');
+          showToast('Invalid User ID or Password', 'error');
+        }
+      });
+
+      document.getElementById('toggle-admin-pw').addEventListener('click', () => {
+        const pwInput = document.getElementById('admin-login-pw');
+        pwInput.type = pwInput.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('btn-admin-back-student').addEventListener('click', () => {
+        state.role = 'student';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-admin-logout').addEventListener('click', () => {
+        adminAuthenticated = false;
+        try { sessionStorage.removeItem(ADMIN_AUTH_KEY); } catch (err) {}
+        renderAll();
+        showToast('Logged out of Admin Panel', 'info');
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
+            
