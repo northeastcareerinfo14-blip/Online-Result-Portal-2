@@ -1,2 +1,2 @@
-# Online-Result-Portal-2
-Online Result Class IX
+# Class 10 Social Science Quizzes Portal 
+Online Quizzes Portal 
